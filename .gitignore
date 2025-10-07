@@ -1,0 +1,7 @@
+.venv/ 
+
+flask/.env
+
+flask/setup_minio.sh
+
+__pycache__
