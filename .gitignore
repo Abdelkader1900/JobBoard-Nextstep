@@ -1,4 +1,13 @@
 .venv/ 
 
 flask/.env
+flask/app.py
+flask/models/
+flask/routes/
+
+# Python cache files
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
 
