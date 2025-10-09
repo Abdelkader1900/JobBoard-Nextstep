@@ -1,13 +1,20 @@
-.venv/ 
+node_modules/
+.next/
+out/
+dist/
 
-flask/.env
-flask/app.py
-flask/models/
-flask/routes/
-
-# Python cache files
 __pycache__/
 *.pyc
-*.pyo
-*.pyd
+.venv/
+venv/
 
+.env
+.env.*
+
+.DS_Store
+Thumbs.db
+
+
+*.zip
+flask/models.zip
+models.zip
