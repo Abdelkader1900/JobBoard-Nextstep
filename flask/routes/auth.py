@@ -5,13 +5,18 @@ from models import db
 from models.people import People
 from services.minio_service import upload_file
 
-auth_bp = Blueprint("auth", __name__)
 
+auth_bp = Blueprint("auth", __name__)
 
 @auth_bp.route("/register", methods=["POST"])
 def register():
     try:
-        data = request.form.to_dict()
+        if request.form:
+            data = request.form.to_dict()
+        elif request.json:
+            data = request.json
+        else:
+            data = {}
         
         # les erreurs de données non présente sont gérer dans le front avec des rquired dans les input 
         # donc pas besoin de faire les même vérification dans le back 
@@ -31,21 +36,22 @@ def register():
         db.session.add(user)
         db.session.commit()
         
-        if 'profile_photo' in request.files:
+        if 'profile_photo' in request.files and request.files['profile_photo'].filename:
             user.profile_photo = upload_file(
                 request.files['profile_photo'], 
                 People.PROFILE_PHOTO_FOLDER, 
                 user.id
             )
 
-        if 'cv' in request.files:
+        if 'cv' in request.files and request.files['cv'].filename:
             user.cv = upload_file(
                 request.files['cv'],
                 People.CV_FOLDER,
                 user.id
             )
-        db.session.add(user)
-        db.session.commit()
+        
+        if ('profile_photo' in request.files and request.files['profile_photo'].filename) or ('cv' in request.files and request.files['cv'].filename):
+            db.session.commit()
         
         token = jwt.encode({
             "sub": str(user.id),
@@ -54,24 +60,10 @@ def register():
             "last_name": user.last_name
         }, current_app.config["SECRET_KEY"], algorithm="HS256")
         
-        bucket = os.environ.get('MINIO_BUCKET')
-        
-        if user.profile_photo:
-            profile_photo_url = f"{bucket}/{People.PROFILE_PHOTO_FOLDER}/{user.profile_photo}"
-        else:
-            profile_photo_url = None
-            
-        if user.cv:
-            cv_url = f"{bucket}/{People.CV_FOLDER}/{user.cv}"
-        else:
-            cv_url = None
-            
         return jsonify({
             "message": "Utilisateur créé avec succès",
             "token": token,
-            "user_id": str(user.id),
-            "profile_photo": profile_photo_url,
-            "cv": cv_url
+            "user_id": str(user.id)
         }), 201
         
     except Exception as e:
