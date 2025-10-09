@@ -1,4 +1,8 @@
 .venv/ 
 
 flask/.env
-__pycache__
+
+
+# Python cache files
+__pycache__/
+
