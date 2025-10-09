@@ -3,35 +3,37 @@ from models import db
 from models.people import People
 from services.minio_service import delete_file, upload_file
 
-people_bp = Blueprint('people', __name__)
+people_bp = Blueprint('people', __name__)    
 
 @people_bp.route('/people/<uuid:person_id>', methods=['GET'])
 def get_person(person_id):
-    person = People.query.get(person_id)
-    if not person:
-        return jsonify({"error": "Person not found"}), 404
+    try:
+        person = People.query.get(person_id)
+        if not person:
+            return jsonify({"error": "Person not found"}), 404
 
-    profile_photo_url = None
-    cv_url = None
-    
-    if person.profile_photo:
-        profile_photo_url = url_for('file.get_profile_photo', person_id=person.id, _external=True)
-    
-    if person.cv:
-        cv_url = url_for('file.get_cv', person_id=person.id, _external=True)
+        profile_photo_url = None
+        cv_url = None
+        
+        if person.profile_photo:
+            profile_photo_url = url_for('file.get_profile_photo', person_id=person.id, _external=True)
+        
+        if person.cv:
+            cv_url = url_for('file.get_cv', person_id=person.id, _external=True)
 
-    return jsonify({
-        "id": str(person.id),
-        "email": person.email,
-        "first_name": person.first_name,
-        "last_name": person.last_name,
-        "age": person.age,
-        "phone": person.phone,
-        "location": person.location,
-        "profile_photo_url": profile_photo_url,
-        "cv_url": cv_url
-    }), 200
-
+        return jsonify({
+            "id": str(person.id),
+            "email": person.email,
+            "first_name": person.first_name,
+            "last_name": person.last_name,
+            "age": person.age,
+            "phone": person.phone,
+            "location": person.location,
+            "profile_photo_url": profile_photo_url,
+            "cv_url": cv_url
+        }), 200
+    except Exception as e:
+        return jsonify({"error": "Failed to retrieve person", "details": str(e)}), 500
 
 @people_bp.route('/people/update/<uuid:person_id>', methods=['PUT'])
 def update_person(person_id):
@@ -122,7 +124,6 @@ def get_all_people():
         people_data = []
         
         for person in people:
-            # Génération des URLs pour chaque personne
             profile_photo_url = None
             cv_url = None
             
@@ -144,8 +145,8 @@ def get_all_people():
                 "cv_url": cv_url,
                 "is_admin": person.is_admin
             })
-        
-        return jsonify(people_data), 200
+
+        return jsonify({"people": people_data}), 200
     except Exception as e:
         return jsonify({"error": "Failed to retrieve people", "details": str(e)}), 500
     

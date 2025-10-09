@@ -1,5 +1,4 @@
 import jwt
-import os
 from flask import Blueprint, jsonify, request, current_app
 from models import db
 from models.people import People
@@ -64,7 +63,7 @@ def register():
             "message": "Utilisateur créé avec succès",
             "token": token,
             "user_id": str(user.id)
-        }), 201
+        }), 201   
         
     except Exception as e:
         db.session.rollback()
