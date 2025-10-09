@@ -101,7 +101,7 @@ def update_skill(skill_id):
         if not skill:
             return jsonify({"error": "Skill not found"}), 404
 
-        data = request.json or {}
+        data = request.json
         if not data:
             return jsonify({"error": "No data provided"}), 400
         
@@ -109,12 +109,16 @@ def update_skill(skill_id):
             person = People.query.get(data['person_id'])
             if not person:
                 return jsonify({"error": "Person not found"}), 404
-            skill.person_id = person.id
+        
+        if 'name' in data and data['name'] and not data['name'].strip():
+            return jsonify({"error": "Skill name cannot be empty"}), 400
 
-        if 'name' in data and data['name']:
-            if not data['name'].strip():
-                return jsonify({"error": "Skill name cannot be empty"}), 400
-            skill.name = data['name'].strip()
+        for key in ['person_id', 'name']:
+            if key in data and data[key]:
+                if key == 'name':
+                    setattr(skill, key, data[key].strip())
+                else:
+                    setattr(skill, key, data[key])
 
         db.session.add(skill)
         db.session.commit()
