@@ -50,8 +50,27 @@ def delete_category(category_id):
 
 
 
-@category_bp.route(l)
-def create_category( 'Category', methods=["POST"]):
+@category_bp.route("/Category/create")
+def create_category ( methods=["GET"]):
+    try :
+        data = request.json
+        name = data.get('name')
+
+        if not name:
+            return jsonify({"error": "The 'name' of the category is required"}), 400
+        
+        cat = Category(name=name)
+        db.session.add(cat)
+        db.session.commit()
+
+        return jsonify({
+            "id": str(cat.id),
+            "name": cat.name
+        }), 200
+
+    except Exception as e:
+        db.session.rollback()
+        return jsonify({"error": "The Category already exists or there is an other problem"}), 400
 
 
 @category_bp.route('/category/update/<uuid:category_id>', methods=['PUT'])
@@ -66,7 +85,7 @@ def update_category(category_id):
             return jsonify({"error": "No data provided"}), 400
         
         if 'category_id' in data and data['category_id']:
-            cat = Category.query.get(data['categorie_id'])
+            cat = Category.query.get(data['category_id'])
             if not cat:
                 return jsonify({"error": "category not found"}), 404
         
