@@ -12,8 +12,9 @@ def get_category(category_id):
 
         if not category :
             return jsonify({"error": "Category not found"}), 400
-    except Exception as e:
         return jsonify({"id": str(category.id), "name": category.name}), 200
+    except Exception as e:
+        return jsonify({"error": "Failed to retrieve category"}), 500 
 
 
 @category_bp.route('/category', methods=['GET'])
@@ -29,7 +30,7 @@ def get_all_category():
             })
         return jsonify({Category: category_data}), 200
     except Exception as e:
-            return jsonify({"error": "Failed to retrieve categorys", "details": str(e)}), 500  
+        return jsonify({"error": "Failed to retrieve categorys", "details": str(e)}), 500  
 
 
 @category_bp.route('/category/<uuid:category_id>', methods=['DELETE'])
@@ -37,7 +38,7 @@ def delete_category(category_id):
     try:
         categorie = Category.query.get(category_id)
         if not categorie:
-            return jsonify({"error": "Catégory not found"}), 404
+            return jsonify({"error": "Category not found"}), 404
 
         db.session.delete(categorie)
         db.session.commit()
@@ -48,10 +49,8 @@ def delete_category(category_id):
         return jsonify({"error": "Failed to delete category", "details": str(e)}), 500 
 
 
-
-
-@category_bp.route("/Category/create")
-def create_category ( methods=["GET"]):
+@category_bp.route("/Category/create",methods=["GET"])
+def create_category ():
     try :
         data = request.json
         name = data.get('name')
@@ -70,7 +69,7 @@ def create_category ( methods=["GET"]):
 
     except Exception as e:
         db.session.rollback()
-        return jsonify({"error": "The Category already exists or there is an other problem"}), 400
+        return jsonify({"error": "The Category already exists or there is an other problem", "details": str(e)}), 400
 
 
 @category_bp.route('/category/update/<uuid:category_id>', methods=['PUT'])
