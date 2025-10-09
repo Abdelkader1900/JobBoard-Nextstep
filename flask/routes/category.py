@@ -7,28 +7,83 @@ category_bp = Blueprint('category', __name__)
 
 @category_bp.route('category',"/categories/<uuid:category_id>", methods=["GET"])
 def get_category(category_id):
-    category = Category.query.get(category_id)
+    try:
+        category = Category.query.get(category_id)
 
-    if not category :
-        return jsonify({"error": "Category not found"}), 400
-    return jsonify({"id": str(category.id), "name": category.name}), 200
+        if not category :
+            return jsonify({"error": "Category not found"}), 400
+    except Exception as e:
+        return jsonify({"id": str(category.id), "name": category.name}), 200
 
 
 @category_bp.route('/category', methods=['GET'])
 def get_all_category():
-    categories = Category.query.all()
-    category_data = []
+    try:
+        categories = Category.query.all()
+        category_data = []
 
-    for categorie in categories:
-        category_data.append({
-            "id": str(categorie.id),
-            "name": categorie.name
-        })
+        for categorie in categories:
+            category_data.append({
+                "id": str(categorie.id),
+                "name": categorie.name
+            })
+        return jsonify({Category: category_data}), 200
+    except Exception as e:
+            return jsonify({"error": "Failed to retrieve categorys", "details": str(e)}), 500  
 
-    return jsonify(category_data), 200
 
-        
+@category_bp.route('/category/<uuid:category_id>', methods=['DELETE'])
+def delete_category(category_id):
+    try:
+        categorie = Category.query.get(category_id)
+        if not categorie:
+            return jsonify({"error": "Catégory not found"}), 404
+
+        db.session.delete(categorie)
+        db.session.commit()
+        return jsonify({"message": "Category deleted"}), 200
+
+    except Exception as e:
+        db.session.rollback()
+        return jsonify({"error": "Failed to delete category", "details": str(e)}), 500 
+
+
+
+
+@category_bp.route(l)
+def create_category( 'Category', methods=["POST"]):
+
 
 @category_bp.route('/category/update/<uuid:category_id>', methods=['PUT'])
-def update_person(category_id):
-    category = Category.query.get(category_id) 
+def update_category(category_id):
+    try:
+        cat = Category.query.get(category_id)
+        if not cat:
+            return jsonify({"error": "category not found"}), 404
+
+        data = request.json
+        if not data:
+            return jsonify({"error": "No data provided"}), 400
+        
+        if 'category_id' in data and data['category_id']:
+            cat = Category.query.get(data['categorie_id'])
+            if not cat:
+                return jsonify({"error": "category not found"}), 404
+        
+        if 'name' in data and data['name'] and not data['name'].strip():
+            return jsonify({"error": "category name cannot be empty"}), 400
+
+        for key in ['categorie_id', 'name']:
+            if key in data and data[key]:
+                if key == 'name':
+                    setattr(cat, key, data[key].strip())
+                else:
+                    setattr(cat, key, data[key])
+
+        db.session.add(cat)
+        db.session.commit()
+        return jsonify({"message": "category updated"}), 200
+
+    except Exception as e:
+        db.session.rollback()
+        return jsonify({"error": "Failed to update category", "details": str(e)}), 500
