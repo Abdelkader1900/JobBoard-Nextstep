@@ -118,7 +118,7 @@ def delete_user(user_uuid):
 @people_bp.route('/people', methods=['GET'])
 def get_all_people():
     try:
-        people = People.query.limit(60).all()
+        people = People.query.all()
         people_data = []
         
         for person in people:
