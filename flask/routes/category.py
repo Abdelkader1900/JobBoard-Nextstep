@@ -83,12 +83,12 @@ def update_category(category_id):
         if not data:
             return jsonify({"error": "No data provided"}), 400
         
-        if 'category_id' in data and data['category_id']:
-            cat = Category.query.get(data['category_id'])
+        if 'category_id' in data and data.get('category_id'):
+            cat = Category.query.get(data.get('category_id'))
             if not cat:
                 return jsonify({"error": "category not found"}), 404
         
-        if 'name' in data and data['name'] and not data['name'].strip():
+        if 'name' in data and data.get('name') and not data.get('name').strip():
             return jsonify({"error": "category name cannot be empty"}), 400
 
         for key in ['categorie_id', 'name']:

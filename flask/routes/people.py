@@ -51,16 +51,16 @@ def update_person(person_id):
         
         for field in ['first_name', 'last_name', 'phone', 'location', 'age']:
             if field in data and data[field]:
-                setattr(person, field, data[field])
+                setattr(person, field, data.get(field))
 
-        if 'email' in data and data['email']:
+        if 'email' in data and data.get('email'):
             existing_user = People.query.filter_by(email=data['email']).first()
             if existing_user and existing_user.id != person.id:
                 return jsonify({"error": "Email already in use"}), 400
-            person.email = data['email']
+            person.email = data.get('email')
 
-        if 'password' in data and data['password']:
-            person.set_password(data['password'])
+        if 'password' in data and data.get('password'):
+            person.set_password(data.get('password'))
 
         if 'cv' in request.files and request.files['cv'].filename:
             cv_file = request.files['cv']

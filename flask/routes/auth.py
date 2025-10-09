@@ -20,17 +20,17 @@ def register():
         # les erreurs de données non présente sont gérer dans le front avec des rquired dans les input 
         # donc pas besoin de faire les même vérification dans le back 
 
-        if People.query.filter_by(email=data["email"]).first():
+        if People.query.filter_by(email=data.get('email')).first():
             return jsonify({"error": "Utilisateur déjà existant"}), 400
         
         user = People()
-        user.email = data["email"]
-        user.first_name = data["first_name"]
-        user.last_name = data["last_name"]
-        user.age = int(data["age"])
-        user.phone = data.get("phone") 
-        user.location = data.get("location") 
-        user.set_password(data["password"])
+        user.email = data.get('email')
+        user.first_name = data.get('first_name')
+        user.last_name = data.get('last_name')
+        user.age = data.get('age')
+        user.phone = data.get('phone') 
+        user.location = data.get('location') 
+        user.set_password(data.get('password'))
         
         db.session.add(user)
         db.session.commit()
@@ -75,10 +75,10 @@ def login():
     try:
         data = request.json or {}
 
-        user = People.query.filter_by(email=data["email"]).first()
+        user = People.query.filter_by(email=data.get('email')).first()
         if not user :
             return jsonify({"error": "Email incorrect"}), 401
-        if not user.check_password(data["password"]):
+        if not user.check_password(data.get('password')):
             return jsonify({"error": "mot de passe incorrect"}), 401
         
         token = jwt.encode({
