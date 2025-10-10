@@ -4,104 +4,101 @@ from models.category import Category
 
 category_bp = Blueprint('category', __name__)
 
+def return_category(category):
+    return {
+        "id": str(category.id),
+        "name": category.name
+    }
 
-@category_bp.route('category',"/categories/<uuid:category_id>", methods=["GET"])
+@category_bp.route('/categories/<uuid:category_id>', methods=['GET'])
 def get_category(category_id):
     try:
         category = Category.query.get(category_id)
-
-        if not category :
-            return jsonify({"error": "Category not found"}), 400
-        return jsonify({"id": str(category.id), "name": category.name}), 200
-    except Exception as e:
-        return jsonify({"error": "Failed to retrieve category"}), 500 
-
-
-@category_bp.route('/category', methods=['GET'])
-def get_all_category():
-    try:
-        categories = Category.query.all()
-        category_data = []
-
-        for categorie in categories:
-            category_data.append({
-                "id": str(categorie.id),
-                "name": categorie.name
-            })
-        return jsonify({Category: category_data}), 200
-    except Exception as e:
-        return jsonify({"error": "Failed to retrieve categorys", "details": str(e)}), 500  
-
-
-@category_bp.route('/category/<uuid:category_id>', methods=['DELETE'])
-def delete_category(category_id):
-    try:
-        categorie = Category.query.get(category_id)
-        if not categorie:
+        if not category:
             return jsonify({"error": "Category not found"}), 404
 
-        db.session.delete(categorie)
+        return jsonify(return_category(category)), 200
+
+    except Exception as e:
+        return jsonify({"error": "Failed to retrieve category", "details": str(e)}), 500
+
+@category_bp.route('/categories', methods=['POST'])
+def add_category():
+    try:
+        data = request.json
+        if not data:
+            return jsonify({"error": "Missing data"}), 400
+
+        if not data.get('name'):
+            return jsonify({"error": "Name is required"}), 400
+
+        existing_category = Category.query.filter_by(name=data['name']).first()
+        if existing_category:
+            return jsonify({"error": "Category already exists"}), 400
+
+        category = Category(
+            name=data['name']
+        )
+
+        db.session.add(category)
         db.session.commit()
+
+        return jsonify(return_category(category)), 201
+
+    except Exception as e:
+        db.session.rollback()
+        return jsonify({"error": "Failed to add category", "details": str(e)}), 500
+
+@category_bp.route('/categories/<uuid:category_id>', methods=['DELETE'])
+def delete_category(category_id):
+    try:
+        category = Category.query.get(category_id)
+        if not category:
+            return jsonify({"error": "Category not found"}), 404
+
+        db.session.delete(category)
+        db.session.commit()
+
         return jsonify({"message": "Category deleted"}), 200
 
     except Exception as e:
         db.session.rollback()
-        return jsonify({"error": "Failed to delete category", "details": str(e)}), 500 
+        return jsonify({"error": "Failed to delete category", "details": str(e)}), 500
 
-
-@category_bp.route("/Category/create",methods=["GET"])
-def create_category ():
-    try :
-        data = request.json
-        name = data.get('name')
-
-        if not name:
-            return jsonify({"error": "The 'name' of the category is required"}), 400
-        
-        cat = Category(name=name)
-        db.session.add(cat)
-        db.session.commit()
-
-        return jsonify({
-            "id": str(cat.id),
-            "name": cat.name
-        }), 200
-
-    except Exception as e:
-        db.session.rollback()
-        return jsonify({"error": "The Category already exists or there is an other problem", "details": str(e)}), 400
-
-
-@category_bp.route('/category/update/<uuid:category_id>', methods=['PUT'])
+@category_bp.route('/categories/<uuid:category_id>', methods=['PUT', 'PATCH'])
 def update_category(category_id):
     try:
-        cat = Category.query.get(category_id)
-        if not cat:
-            return jsonify({"error": "category not found"}), 404
+        category = Category.query.get(category_id)
+        if not category:
+            return jsonify({"error": "Category not found"}), 404
 
         data = request.json
         if not data:
-            return jsonify({"error": "No data provided"}), 400
-        
-        if 'category_id' in data and data.get('category_id'):
-            cat = Category.query.get(data.get('category_id'))
-            if not cat:
-                return jsonify({"error": "category not found"}), 404
-        
-        if 'name' in data and data.get('name') and not data.get('name').strip():
-            return jsonify({"error": "category name cannot be empty"}), 400
+            return jsonify({"error": "Missing data"}), 400
 
-        for key in ['categorie_id', 'name']:
-            if key in data and data[key]:
-                if key == 'name':
-                    setattr(cat, key, data[key].strip())
-                else:
-                    setattr(cat, key, data[key])
+        if 'name' in data and data['name']:
+            existing_category = Category.query.filter_by(name=data['name']).first()
+            if existing_category and existing_category.id != category.id:
+                return jsonify({"error": "Category name already exists"}), 400
+            category.name = data['name']
 
-        db.session.add(cat)
+        db.session.add(category)
         db.session.commit()
-        return jsonify({"message": "category updated"}), 200
+
+        return jsonify(return_category(category)), 200
 
     except Exception as e:
         db.session.rollback()
         return jsonify({"error": "Failed to update category", "details": str(e)}), 500
+
+@category_bp.route('/categories', methods=['GET'])
+def get_all_categories():
+    try:
+        categories = Category.query.all()
+        category_data = []
+        for category in categories:
+            category_data.append(return_category(category))
+        return jsonify({"categories": category_data}), 200
+
+    except Exception as e:
+        return jsonify({"error": "Failed to retrieve categories", "details": str(e)}), 500
