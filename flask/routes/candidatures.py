@@ -115,9 +115,9 @@ def delete_candidature(candidature_id):
             return jsonify({"error": "Candidature not found"}), 404
 
         if candidature.cv:
-            delete_file(candidature.cv, Candidatures.CV_FOLDER)
+            delete_file(candidature.cv)
         if candidature.cover_letter:
-            delete_file(candidature.cover_letter, Candidatures.LETTRE_DE_MOTIVATION_FOLDER)
+            delete_file(candidature.cover_letter)
 
         db.session.delete(candidature)
         db.session.commit()
@@ -149,7 +149,7 @@ def update_candidature(candidature_id):
 
         if 'cv' in request.files and request.files['cv'].filename:
             if candidature.cv:
-                delete_file(candidature.cv, Candidatures.CV_FOLDER)
+                delete_file(candidature.cv)
             candidature.cv = upload_file(
                 request.files['cv'],
                 Candidatures.CV_FOLDER,
@@ -158,7 +158,7 @@ def update_candidature(candidature_id):
 
         if 'cover_letter' in request.files and request.files['cover_letter'].filename:
             if candidature.cover_letter:
-                delete_file(candidature.cover_letter, Candidatures.LETTRE_DE_MOTIVATION_FOLDER)
+                delete_file(candidature.cover_letter)
             candidature.cover_letter = upload_file(
                 request.files['cover_letter'],
                 Candidatures.LETTRE_DE_MOTIVATION_FOLDER,
@@ -188,7 +188,7 @@ def update_candidature_put(candidature_id):
         if candidature.person_id:
             candidature.message = data.get("message", candidature.message)
             if candidature.cover_letter:
-                delete_file(candidature.cover_letter, Candidatures.LETTRE_DE_MOTIVATION_FOLDER)
+                delete_file(candidature.cover_letter)
             candidature.cover_letter = upload_file(
                 request.files['cover_letter'],
                 Candidatures.LETTRE_DE_MOTIVATION_FOLDER,
@@ -205,7 +205,7 @@ def update_candidature_put(candidature_id):
             candidature.message = data.get('message', candidature.message)
 
             if candidature.cv:
-                delete_file(candidature.cv, Candidatures.CV_FOLDER)
+                delete_file(candidature.cv)
             candidature.cv = upload_file(
                 request.files['cv'],
                 Candidatures.CV_FOLDER,
@@ -213,7 +213,7 @@ def update_candidature_put(candidature_id):
             )
 
             if candidature.cover_letter:
-                delete_file(candidature.cover_letter, Candidatures.LETTRE_DE_MOTIVATION_FOLDER)
+                delete_file(candidature.cover_letter)
             candidature.cover_letter = upload_file(
                 request.files['cover_letter'],
                 Candidatures.LETTRE_DE_MOTIVATION_FOLDER,
