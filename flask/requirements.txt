@@ -6,3 +6,4 @@ python-dotenv==1.0.0
 minio==7.2.4
 PyJWT==2.6.0
 Flask-Bcrypt==1.0.1
+Flask-CORS==4.0.0
