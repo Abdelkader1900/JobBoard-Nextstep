@@ -172,6 +172,19 @@ def get_all_ads():
     except Exception as e:
         return jsonify({"error": "Failed to retrieve ads", "details": str(e)}), 500
 
+
+@ads_bp.route('/ads/ten', methods=['GET'])
+def get_ten_ads():
+    try:
+        ads = Ads.query.limit(10).all()
+        ads_data = []
+        for ad in ads:
+            ads_data.append(return_ad(ad))
+        return jsonify({"ads": ads_data}), 200
+
+    except Exception as e:
+        return jsonify({"error": "Failed to retrieve ads", "details": str(e)}), 500
+
 @ads_bp.route('/companies/<uuid:company_id>/ads', methods=['GET'])
 def get_ads_for_company(company_id):
     try:

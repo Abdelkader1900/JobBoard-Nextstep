@@ -3,4 +3,6 @@
 flask/.env
 flask/setup_minio.sh
 __pycache__/
+.venv/ 
+next-step/
 frontend/
