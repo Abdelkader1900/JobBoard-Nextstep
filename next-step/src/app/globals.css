@@ -1,0 +1,17 @@
+@import "tailwindcss";
+
+:root {
+    --primary: #D95043;
+    --secondary: #F29441;
+    --tertiary: #508BBF;
+}
+
+/* Cache la scrollbar du caroussel horizontal des annonces tout en gardant la fonctionnalité de scroll */
+.scrollbar-hide {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+}
+
+.scrollbar-hide::-webkit-scrollbar {
+    display: none;
+}
