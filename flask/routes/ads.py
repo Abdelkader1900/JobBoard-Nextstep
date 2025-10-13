@@ -204,7 +204,7 @@ def get_ads_for_category(category_id):
     except Exception as e:
         return jsonify({"error": "Failed to retrieve ads", "details": str(e)}), 500
     
-@ads_bp.route('/ads/<str:title>', methods=['GET'])
+@ads_bp.route('/ads/<string:title>', methods=['GET'])
 def get_all_ads_by_title(title):
     try:
         ads = Ads.query.filter(Ads.title.ilike(f"%{title}%")).all()

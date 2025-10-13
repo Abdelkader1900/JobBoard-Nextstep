@@ -166,7 +166,7 @@ def get_experience_for_person(person_id):
     except Exception as e:
         return jsonify({"error": "Failed to retrieve experience", "details": str(e)}), 500
 
-@experience_bp.route('/experience/<str:company>', methods=['GET'])
+@experience_bp.route('/experience/<string:company>', methods=['GET'])
 def get_experience_by_company(company):
     try:
         experience = Experience.query.filter(Experience.company.ilike(f"%{company}%")).all()

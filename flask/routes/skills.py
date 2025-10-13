@@ -157,7 +157,7 @@ def get_skills_for_person(person_id):
     except Exception as e:
         return jsonify({"error": "Failed to retrieve skills", "details": str(e)}), 500
 
-@skills_bp.route('/skills/<str:name>', methods=['GET'])
+@skills_bp.route('/skills/<string:name>', methods=['GET'])
 def get_all_skills_by_name(name):
     try:
         skills = Skills.query.filter(Skills.name.ilike(f"%{name}%")).all()

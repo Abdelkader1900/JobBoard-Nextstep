@@ -188,7 +188,7 @@ def get_company_by_email(email):
     except Exception as e:
         return jsonify({"error": "Failed to retrieve company", "details": str(e)}), 500
 
-@companies_bp.route('/companies/<str:name>', methods=['GET'])
+@companies_bp.route('/companies/<string:name>', methods=['GET'])
 def get_company_by_name(name):
     try:
         company = Companies.query.filter(Companies.name.ilike(name)).first()

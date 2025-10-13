@@ -103,7 +103,7 @@ def get_all_categories():
     except Exception as e:
         return jsonify({"error": "Failed to retrieve categories", "details": str(e)}), 500
 
-@category_bp.route('/categories/<str:name>', methods=['GET'])
+@category_bp.route('/categories/<string:name>', methods=['GET'])
 def get_category_by_name(name):
     try:
         category = Category.query.filter(Category.name.ilike(name)).first()

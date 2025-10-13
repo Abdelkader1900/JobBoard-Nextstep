@@ -163,7 +163,7 @@ def get_education_for_person(person_id):
     except Exception as e:
         return jsonify({"error": "Failed to retrieve education", "details": str(e)}), 500
 
-@education_bp.route('/education/<str:name>', methods=['GET'])
+@education_bp.route('/education/<string:name>', methods=['GET'])
 def get_all_education_by_school(name):
     try:
         education = Education.query.filter(Education.school.ilike(f"%{name}%")).all()
