@@ -20,7 +20,7 @@ export default function AdDetails({ job }) {
             <FontAwesomeIcon icon={faBriefcase} className="mr-2" /> {job.contract_type}
           </div>
           <div className="bg-[var(--tertiary)] text-white px-4 py-2 rounded-full text-sm flex items-center">
-            <FontAwesomeIcon icon={faTag} className="mr-2" /> {job.category_id}
+            <FontAwesomeIcon icon={faTag} className="mr-2" /> {job.category_name}
           </div>
         </div>
 
@@ -29,7 +29,7 @@ export default function AdDetails({ job }) {
             <FontAwesomeIcon icon={faBuilding} className="text-[var(--secondary)] text-xl mt-1" />
             <div>
               <p className="text-sm text-gray-500 font-medium">Entreprise</p>
-              <p className="text-gray-800 font-semibold text-lg">{job.company_id}</p>
+              <p className="text-gray-800 font-semibold text-lg">{job.company_name}</p>
             </div>
           </div>
 

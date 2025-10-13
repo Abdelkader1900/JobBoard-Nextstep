@@ -21,7 +21,7 @@ export default function AdsCard({ job, onClick, isSelected }) {
                 <FontAwesomeIcon icon={faBriefcase} className="mr-1" /> {job.contract_type}
               </div>
               <div className="bg-[var(--secondary)] text-white px-2 py-1 rounded-full text-xs flex items-center">
-                <FontAwesomeIcon icon={faTag} className="mr-1" /> {job.category_id}
+                <FontAwesomeIcon icon={faTag} className="mr-1" /> {job.category_name}
               </div>
             </div>
             
