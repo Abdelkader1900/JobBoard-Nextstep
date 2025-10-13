@@ -81,7 +81,7 @@ with app.app_context():
 
 ## Tables
 
-![Schéma de la base de données](next%20step%20bd.png)
+![Schéma de la base de données](next%20step%20bd.webp)
 
 | Table | Contenu | Relations |
 |-------|---------|-----------|
@@ -124,3 +124,24 @@ Flask-SQLAlchemy génère automatiquement les liaisons entre les tables. La rela
 - **Docker Compose** : Orchestration multi-conteneurs
 - **MinIO** : Stockage de document
 - **Flask-Bcrypt** : Hachage sécurisé des mots de passe
+
+# Step 2
+
+Dans cette étape, nous avons développé le composant `AdsCard.jsx` pour afficher les offres d'emploi sous forme de cartes. 
+### Chaque carte inclut :
+- Le titre de l'annonce
+- Le type de contrat et la catégorie, affichés dans des bulles colorées
+- La description de l'offre, tronquée si elle est trop longue
+- Un bouton "Plus d'informations" (actuellement non fonctionnel)
+
+Le composant utilise Tailwind CSS pour le style et FontAwesome pour les icônes.
+On a également ajouté des données fictives dans `page.js` pour simuler quatre offres d'emploi et vérifier le bon fonctionnement des cartes.
+
+# Step 3
+
+Dans cette étape, nous avons rendu le bouton "Plus d'informations" fonctionnel dans le composant `AdsCard.jsx`. En utilisant l'état React (`useState`), le bouton permet désormais de basculer entre l'affichage condensé et l'affichage complet des détails de l'offre sans recharger la page.
+
+### Fonctionnalités ajoutées :
+- Un clic sur le bouton "Plus d'informations" révèle les détails supplémentaires (entreprise, localisation, salaire, durée, diplôme requis) avec une animation fluide.
+- La description complète est affichée uniquement en mode étendu, et la description tronquée est cachée.
+- Le bouton change de texte et d'icône (flèche vers le haut/bas) selon l'état d'expansion.
