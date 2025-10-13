@@ -5,47 +5,41 @@ from models.skills import Skills
 
 skills_bp = Blueprint('skills', __name__)
 
-@skills_bp.route('/skills/<uuid:person_id>', methods=['POST'])
-def add_skill(person_id):
+def return_skill(skill):
+    return {
+        "id": str(skill.id),
+        "person_id": str(skill.person_id),
+        "name": skill.name
+    }
+
+@skills_bp.route('/skills', methods=['POST'])
+def add_skill():
     try:
-        person = People.query.get(person_id)
+        data = request.json
+        if not data:
+            return jsonify({"error": "Missing data"}), 400
+
+        person = People.query.get(data['person_id'])
         if not person:
             return jsonify({"error": "Person not found"}), 404
 
-        data = request.json
-        if not data :
-            return jsonify({"error": "Missing data"}), 400
-        
-        skill = Skills(person_id=person.id, name=data['name'].strip())
+        existing_skill = Skills.query.filter(Skills.person_id == person.id, Skills.name.ilike(data['name'])).first()
+        if existing_skill:
+            return jsonify({"error": "Skill already exists for this person"}), 400
+
+        skill = Skills(
+            person_id=person.id,
+            name=data.get('name')
+        )
+
         db.session.add(skill)
         db.session.commit()
 
-        return jsonify({
-            "id": str(skill.id),
-            "person_id": str(skill.person_id),
-            "name": skill.name
-        }), 201
-    
+        return jsonify(return_skill(skill)), 201
+
     except Exception as e:
+        db.session.rollback()
         return jsonify({"error": "Failed to add skill", "details": str(e)}), 500
-
-@skills_bp.route('/skills/<uuid:person_id>', methods=['GET'])
-def get_skills_of(person_id):
-    try:
-        person = People.query.get(person_id)
-        if not person:
-            return jsonify({"error": "Person not found"}), 404
-
-        skills = Skills.query.filter_by(person_id=person.id).all()
-        for skill in skills:
-            return jsonify({
-                "id": str(skill.id),
-                "person_id": str(skill.person_id),
-                "name": skill.name
-            }), 200
-
-    except Exception as e:
-        return jsonify({"error": "Failed to retrieve skills", "details": str(e)}), 500
 
 @skills_bp.route('/skills/<uuid:skill_id>', methods=['GET'])
 def get_skill(skill_id):
@@ -54,31 +48,11 @@ def get_skill(skill_id):
         if not skill:
             return jsonify({"error": "Skill not found"}), 404
 
-        return jsonify({
-            "id": str(skill.id),
-            "person_id": str(skill.person_id),
-            "name": skill.name
-        }), 200
+        return jsonify(return_skill(skill)), 200
 
     except Exception as e:
         return jsonify({"error": "Failed to retrieve skill", "details": str(e)}), 500
     
-@skills_bp.route('/skills', methods=['GET'])
-def get_all_skills():
-    try:
-        skills = Skills.query.all()
-        skill_data = []
-        for skill in skills:
-            skill_data.append({
-                "id": str(skill.id),
-                "person_id": str(skill.person_id),
-                "name": skill.name
-            })
-        return jsonify({"skills": skill_data}), 200
-
-    except Exception as e:
-        return jsonify({"error": "Failed to retrieve skills", "details": str(e)}), 500
-
 @skills_bp.route('/skills/<uuid:skill_id>', methods=['DELETE'])
 def delete_skill(skill_id):
     try:
@@ -88,13 +62,14 @@ def delete_skill(skill_id):
 
         db.session.delete(skill)
         db.session.commit()
+
         return jsonify({"message": "Skill deleted"}), 200
 
     except Exception as e:
         db.session.rollback()
         return jsonify({"error": "Failed to delete skill", "details": str(e)}), 500
-    
-@skills_bp.route('/skills/<uuid:skill_id>', methods=['PUT'])
+
+@skills_bp.route('/skills/<uuid:skill_id>', methods=['PATCH'])
 def update_skill(skill_id):
     try:
         skill = Skills.query.get(skill_id)
@@ -103,27 +78,93 @@ def update_skill(skill_id):
 
         data = request.json
         if not data:
-            return jsonify({"error": "No data provided"}), 400
-        
+            return jsonify({"error": "Missing data"}), 400
+
+        if 'name' in data and data['name']:
+            existing_skill = Skills.query.filter(Skills.person_id == skill.person_id, Skills.name.ilike(data['name'])).first()
+            if existing_skill and existing_skill.id != skill.id:
+                return jsonify({"error": "Skill already exists for this person"}), 400
+            skill.name = data['name']
+
         if 'person_id' in data and data['person_id']:
             person = People.query.get(data['person_id'])
             if not person:
                 return jsonify({"error": "Person not found"}), 404
-        
-        if 'name' in data and data['name'] and not data['name'].strip():
-            return jsonify({"error": "Skill name cannot be empty"}), 400
-
-        for key in ['person_id', 'name']:
-            if key in data and data[key]:
-                if key == 'name':
-                    setattr(skill, key, data[key].strip())
-                else:
-                    setattr(skill, key, data[key])
+            skill.person_id = person.id
 
         db.session.add(skill)
         db.session.commit()
-        return jsonify({"message": "Skill updated"}), 200
+
+        return jsonify(return_skill(skill)), 200
 
     except Exception as e:
         db.session.rollback()
         return jsonify({"error": "Failed to update skill", "details": str(e)}), 500
+
+@skills_bp.route('/skills/<uuid:skill_id>', methods=['PUT'])
+def update_skill_put(skill_id):
+    try:
+        skill = Skills.query.get(skill_id)
+        if not skill:
+            return jsonify({"error": "Skill not found"}), 404
+
+        data = request.json
+        if not data:
+            return jsonify({"error": "Missing data"}), 400
+
+        skill.name = data.get('name', skill.name)
+
+        if 'person_id' in data:
+            person = People.query.get(data['person_id'])
+            if not person:
+                return jsonify({"error": "Person not found"}), 404
+            skill.person_id = data.get('person_id', skill.person_id)
+
+        db.session.add(skill)
+        db.session.commit()
+
+        return jsonify(return_skill(skill)), 200
+
+    except Exception as e:
+        db.session.rollback()
+        return jsonify({"error": "Failed to update skill", "details": str(e)}), 500
+
+@skills_bp.route('/skills', methods=['GET'])
+def get_all_skills():
+    try:
+        skills = Skills.query.all()
+        skills_data = []
+        for skill in skills:
+            skills_data.append(return_skill(skill))
+        return jsonify({"skills": skills_data}), 200
+
+    except Exception as e:
+        return jsonify({"error": "Failed to retrieve skills", "details": str(e)}), 500
+
+@skills_bp.route('/people/<uuid:person_id>/skills', methods=['GET'])
+def get_skills_for_person(person_id):
+    try:
+        person = People.query.get(person_id)
+        if not person:
+            return jsonify({"error": "Person not found"}), 404
+
+        skills = Skills.query.filter_by(person_id=person.id).all()
+        skills_data = []
+        for skill in skills:
+            skills_data.append(return_skill(skill))
+        return jsonify({"skills": skills_data}), 200
+
+    except Exception as e:
+        return jsonify({"error": "Failed to retrieve skills", "details": str(e)}), 500
+
+@skills_bp.route('/skills/<str:name>', methods=['GET'])
+def get_all_skills_by_name(name):
+    try:
+        skills = Skills.query.filter(Skills.name.ilike(f"%{name}%")).all()
+        skills_data = []
+        for skill in skills:
+            skills_data.append(return_skill(skill))
+        return jsonify({"skills": skills_data}), 200
+
+    except Exception as e:
+        return jsonify({"error": "Failed to retrieve skills", "details": str(e)}), 500

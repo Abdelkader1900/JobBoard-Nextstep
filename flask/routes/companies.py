@@ -38,7 +38,7 @@ def add_company():
         if not data.get('email'):
             return jsonify({"error": "Email is required"}), 400
 
-        existing_company = Companies.query.filter_by(email=data['email']).first()
+        existing_company = Companies.query.filter(Companies.email.ilike(data['email'])).first()
         if existing_company:
             return jsonify({"error": "Email already exists"}), 400
 
@@ -101,7 +101,7 @@ def update_company(company_id):
                 setattr(company, key, data[key])
 
         if 'email' in data and data.get('email'):
-            existing_company = Companies.query.filter_by(email=data['email']).first()
+            existing_company = Companies.query.filter(Companies.email.ilike(data['email'])).first()
             if existing_company and existing_company.id != company.id:
                 return jsonify({"error": "Email already in use"}), 400
             company.email = data['email']
@@ -141,7 +141,7 @@ def update_company_put(company_id):
         company.description = data.get('description', company.description)
 
         if 'email' in data:
-            existing_company = Companies.query.filter_by(email=data['email']).first()
+            existing_company = Companies.query.filter(Companies.email.ilike(data['email'])).first()
             if existing_company and existing_company.id != company.id:
                 return jsonify({"error": "Email already in use"}), 400
             company.email = data.get('email', company.email)
@@ -179,7 +179,7 @@ def get_all_companies():
 @companies_bp.route('/companies/email/<string:email>', methods=['GET'])
 def get_company_by_email(email):
     try:
-        company = Companies.query.filter_by(email=email).first()
+        company = Companies.query.filter(Companies.email.ilike(email)).first()
         if not company:
             return jsonify({"error": "Company not found"}), 404
 
@@ -191,7 +191,7 @@ def get_company_by_email(email):
 @companies_bp.route('/companies/<str:name>', methods=['GET'])
 def get_company_by_name(name):
     try:
-        company = Companies.query.filter_by(name=name).first()
+        company = Companies.query.filter(Companies.name.ilike(name)).first()
         if not company:
             return jsonify({"error": "Company not found"}), 404
 

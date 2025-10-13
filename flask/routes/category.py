@@ -32,7 +32,7 @@ def add_category():
         if not data.get('name'):
             return jsonify({"error": "Name is required"}), 400
 
-        existing_category = Category.query.filter_by(name=data['name']).first()
+        existing_category = Category.query.filter(Category.name.ilike(data['name'])).first()
         if existing_category:
             return jsonify({"error": "Category already exists"}), 400
 
@@ -77,7 +77,7 @@ def update_category(category_id):
             return jsonify({"error": "Missing data"}), 400
 
         if 'name' in data and data['name']:
-            existing_category = Category.query.filter_by(name=data['name']).first()
+            existing_category = Category.query.filter(Category.name.ilike(data['name'])).first()
             if existing_category and existing_category.id != category.id:
                 return jsonify({"error": "Category name already exists"}), 400
             category.name = data['name']
@@ -102,3 +102,15 @@ def get_all_categories():
 
     except Exception as e:
         return jsonify({"error": "Failed to retrieve categories", "details": str(e)}), 500
+
+@category_bp.route('/categories/<str:name>', methods=['GET'])
+def get_category_by_name(name):
+    try:
+        category = Category.query.filter(Category.name.ilike(name)).first()
+        if not category:
+            return jsonify({"error": "Category not found"}), 404
+
+        return jsonify(return_category(category)), 200
+
+    except Exception as e:
+        return jsonify({"error": "Failed to retrieve category", "details": str(e)}), 500

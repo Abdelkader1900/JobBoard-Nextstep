@@ -21,8 +21,21 @@ from models.education import Education
 from models.experience import Experience
 from models.skills import Skills
 
-from routes.auth import auth_bp
+from routes import (
+    auth_bp, ads_bp, candidatures_bp, category_bp, companies_bp, education_bp, experience_bp, file_bp, people_bp, search_bp, skills_bp
+)
+
 app.register_blueprint(auth_bp, url_prefix='/auth')
+app.register_blueprint(ads_bp)
+app.register_blueprint(candidatures_bp)
+app.register_blueprint(category_bp)
+app.register_blueprint(companies_bp)
+app.register_blueprint(education_bp)
+app.register_blueprint(experience_bp)
+app.register_blueprint(file_bp)
+app.register_blueprint(people_bp)
+app.register_blueprint(search_bp)
+app.register_blueprint(skills_bp)
 
 with app.app_context():
     db.create_all()
