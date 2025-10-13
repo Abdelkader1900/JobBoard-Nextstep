@@ -17,7 +17,9 @@ def return_ad(ad):
         "salary": ad.salary,
         "duration": ad.duration,
         "required_degree": ad.required_degree,
-        "category_id": str(ad.category_id)
+        "category_id": str(ad.category_id),
+        "category": ad.category.name,
+        "company": ad.company.name
     }
 
 @ads_bp.route('/ads/<uuid:ad_id>', methods=['GET'])
