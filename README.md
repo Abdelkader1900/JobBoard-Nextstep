@@ -81,7 +81,7 @@ with app.app_context():
 
 ## Tables
 
-![Schéma de la base de données](next%20step%20bd.webp)
+![Schéma de la base de données](next%20step%20bd.svg)
 
 | Table | Contenu | Relations |
 |-------|---------|-----------|
