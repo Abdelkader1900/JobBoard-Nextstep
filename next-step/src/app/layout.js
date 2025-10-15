@@ -4,7 +4,6 @@ import "@fortawesome/fontawesome-svg-core/styles.css";
 // Empêche FontAwesome d'injecter automatiquement le CSS (problème avec SSR)
 config.autoAddCss = false;
 import Header from "@/components/Layout/Header";
-import Footer from "@/components/Layout/Footer";
 
 export const metadata = {
   title: "Next-Step",
@@ -13,10 +12,9 @@ export const metadata = {
 export default function RootLayout({ children }) {
   return (
     <html lang="fr-FR">
-      <body className="pt-24">
+      <body className="pt-[64px]">
         <Header />
         {children}
-        <Footer />
       </body>
     </html>
   );

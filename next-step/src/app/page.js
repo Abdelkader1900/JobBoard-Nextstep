@@ -6,6 +6,7 @@ import AdsCard from '../components/AdsCard';
 import AdDetails from '../components/AdDetails';
 import SeeMoreCard from '../components/SeeMoreCard';
 import ApplyForm from '../components/ApplyForm';
+import Footer from '@/components/Layout/Footer';
 
 export default function Home() {
     const [ads, setAds] = useState([]);
@@ -58,6 +59,7 @@ export default function Home() {
                     onClose={() => setApplyingAd(null)} 
                 />
             )}
+            <Footer />
         </>
     );
 }
