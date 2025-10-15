@@ -10,15 +10,9 @@ auth_bp = Blueprint("auth", __name__)
 @auth_bp.route("/register", methods=["POST"])
 def register():
     try:
-        if request.form:
-            data = request.form.to_dict()
-        elif request.json:
-            data = request.json
-        else:
-            data = {}
-        
-        # les erreurs de données non présente sont gérer dans le front avec des rquired dans les input 
-        # donc pas besoin de faire les même vérification dans le back 
+        data = request.form.to_dict()
+        if not data:
+            return jsonify({"error": "Données manquantes"}), 400
 
         if People.query.filter_by(email=data.get('email')).first():
             return jsonify({"error": "Utilisateur déjà existant"}), 400

@@ -1,5 +1,6 @@
 from flask import Blueprint, jsonify, request
 from models import db
+import uuid
 from models.people import People
 from models.candidatures import Candidatures
 from models.ads import Ads
@@ -40,26 +41,25 @@ def get_candidature(candidature_id):
 
 @candidatures_bp.route('/candidatures', methods=['POST'])
 def add_candidature():
-    try: 
-        data = request.json
-        if not data:
-            return jsonify({"error": "Missing data"}), 400
+    try:
+        data = request.form.to_dict()
 
-        ad = Ads.query.get(data['ads_id'])
+        ad = Ads.query.get(data.get('ads_id'))
         if not ad:
             return jsonify({"error": "Ad not found"}), 404
 
         person = None
         if data.get('person_id'):
-            person = People.query.get(data['person_id'])
+            person = People.query.get(data.get('person_id'))
             if not person:
                 return jsonify({"error": "Person not found"}), 404
-            
+
             existing_candidature = Candidatures.query.filter_by(person_id=person.id, ads_id=ad.id).first()
             if existing_candidature:
                 return jsonify({"error": "Candidature already exists for this person and ad"}), 400
-            
+
             candidature = Candidatures(
+                id=uuid.uuid4(),  
                 person_id=person.id,
                 ads_id=ad.id,
                 message=data.get('message')
@@ -67,12 +67,13 @@ def add_candidature():
         else:
             if not data.get('email'):
                 return jsonify({"error": "Email is required for anonymous candidatures"}), 400
-            
-            existing_candidature = Candidatures.query.filter_by(email=data['email'], ads_id=ad.id).first()
+
+            existing_candidature = Candidatures.query.filter_by(email=data.get('email'), ads_id=ad.id).first()
             if existing_candidature:
                 return jsonify({"error": "Candidature already exists for this email and ad"}), 400
-            
+
             candidature = Candidatures(
+                id=uuid.uuid4(),  
                 ads_id=ad.id,
                 person_id=None,
                 message=data.get('message'),
@@ -84,7 +85,7 @@ def add_candidature():
                 location=data['location']
             )
 
-        if 'cv' in request.files and request.files['cv'].filename and candidature.person_id is None:
+        if 'cv' in request.files and request.files['cv'].filename:
             candidature.cv = upload_file(
                 request.files['cv'],
                 Candidatures.CV_FOLDER,
@@ -106,7 +107,7 @@ def add_candidature():
     except Exception as e:
         db.session.rollback()
         return jsonify({"error": "Failed to add candidature", "details": str(e)}), 500
-    
+
 @candidatures_bp.route('/candidatures/<uuid:candidature_id>', methods=['DELETE'])
 def delete_candidature(candidature_id):
     try:
@@ -135,17 +136,16 @@ def update_candidature(candidature_id):
         if not candidature:
             return jsonify({"error": "Candidature not found"}), 404
 
-        data = request.json
+        data = request.form.to_dict()
         if not data:
             return jsonify({"error": "Missing data"}), 400
         if candidature.person_id:
-            if ["message"] in data and data["message"]:
+            if "message" in data and data["message"]:
                 setattr(candidature, "message", data["message"])
         else:
             for key in ['first_name', 'last_name', 'age', 'email', 'phone', 'location', 'message']:
                 if key in data and data[key]:
                     setattr(candidature, key, data[key])
-
 
         if 'cv' in request.files and request.files['cv'].filename:
             if candidature.cv:
@@ -181,20 +181,21 @@ def update_candidature_put(candidature_id):
         if not candidature:
             return jsonify({"error": "Candidature not found"}), 404
 
-        data = request.json
+        data = request.form.to_dict()
         if not data:
             return jsonify({"error": "Missing data"}), 400
 
         if candidature.person_id:
             candidature.message = data.get("message", candidature.message)
-            if candidature.cover_letter:
-                delete_file(candidature.cover_letter)
-            candidature.cover_letter = upload_file(
-                request.files['cover_letter'],
-                Candidatures.LETTRE_DE_MOTIVATION_FOLDER,
-                candidature.id
-            )
-        else: 
+            if 'cover_letter' in request.files and request.files['cover_letter'].filename:
+                if candidature.cover_letter:
+                    delete_file(candidature.cover_letter)
+                candidature.cover_letter = upload_file(
+                    request.files['cover_letter'],
+                    Candidatures.LETTRE_DE_MOTIVATION_FOLDER,
+                    candidature.id
+                )
+        else:
             candidature.message = data.get("message", candidature.message)
             candidature.first_name = data.get('first_name', candidature.first_name)
             candidature.last_name = data.get('last_name', candidature.last_name)
@@ -204,21 +205,23 @@ def update_candidature_put(candidature_id):
             candidature.location = data.get('location', candidature.location)
             candidature.message = data.get('message', candidature.message)
 
-            if candidature.cv:
-                delete_file(candidature.cv)
-            candidature.cv = upload_file(
-                request.files['cv'],
-                Candidatures.CV_FOLDER,
-                candidature.id
-            )
+            if 'cv' in request.files and request.files['cv'].filename:
+                if candidature.cv:
+                    delete_file(candidature.cv)
+                candidature.cv = upload_file(
+                    request.files['cv'],
+                    Candidatures.CV_FOLDER,
+                    candidature.id
+                )
 
-            if candidature.cover_letter:
-                delete_file(candidature.cover_letter)
-            candidature.cover_letter = upload_file(
-                request.files['cover_letter'],
-                Candidatures.LETTRE_DE_MOTIVATION_FOLDER,
-                candidature.id
-            )
+            if 'cover_letter' in request.files and request.files['cover_letter'].filename:
+                if candidature.cover_letter:
+                    delete_file(candidature.cover_letter)
+                candidature.cover_letter = upload_file(
+                    request.files['cover_letter'],
+                    Candidatures.LETTRE_DE_MOTIVATION_FOLDER,
+                    candidature.id
+                )
 
         db.session.add(candidature)
         db.session.commit()

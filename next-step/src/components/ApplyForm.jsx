@@ -5,41 +5,68 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faTimes, faPaperPlane } from '@fortawesome/free-solid-svg-icons';
 
 export default function ApplyForm({ ad, onClose }) {
-    const [firstName, setFirstName] = useState('');
-    const [lastName, setLastName] = useState('');
-    const [age, setAge] = useState('');
-    const [email, setEmail] = useState('');
-    const [phone, setPhone] = useState('');
-    const [location, setLocation] = useState('');
-    const [message, setMessage] = useState('');
+    const [formData, setFormData] = useState({
+        first_name: '',
+        last_name: '',
+        age: '',
+        email: '',
+        phone: '',
+        location: '',
+        message: ''
+    });
     const [cv, setCv] = useState(null);
     const [coverLetter, setCoverLetter] = useState(null);
-    const [isSubmitting, setIsSubmitting] = useState(false);
+    const [loading, setLoading] = useState(false);
     const [error, setError] = useState('');
-    const [success, setSuccess] = useState(false);
+    const [success, setSuccess] = useState('');
+
+    const handleInputChange = (e) => {
+        const { name, value } = e.target;
+        setFormData(prev => ({
+            ...prev,
+            [name]: value
+        }));
+    };
+
+    const handleFileChange = (e, type) => {
+        const file = e.target.files[0];
+        if (type === 'cv') {
+            setCv(file);
+        } else if (type === 'cover_letter') {
+            setCoverLetter(file);
+        }
+    };
 
     const handleSubmit = async (e) => {
         e.preventDefault();
-        setIsSubmitting(true);
         setError('');
+        setSuccess('');
+        setLoading(true);
 
         try {
             const formDataToSend = new FormData();
-            formDataToSend.append('ads_id', ad.id);
-            formDataToSend.append('first_name', firstName);
-            formDataToSend.append('last_name', lastName);
-            formDataToSend.append('age', age);
-            formDataToSend.append('email', email);
-            formDataToSend.append('phone', phone);
-            formDataToSend.append('location', location);
-            formDataToSend.append('cv', cv);
             
+            const jsonData = {
+                ads_id: ad.id,
+                first_name: formData.first_name,
+                last_name: formData.last_name,
+                age: parseInt(formData.age),
+                email: formData.email,
+                phone: formData.phone,
+                location: formData.location,
+                message: formData.message
+            };
+
+            if (cv) {
+                formDataToSend.append('cv', cv);
+            }
             if (coverLetter) {
                 formDataToSend.append('cover_letter', coverLetter);
             }
-            if (message) {
-                formDataToSend.append('message', message);
-            }
+
+            Object.keys(jsonData).forEach(key => {
+                formDataToSend.append(key, jsonData[key]);
+            });
 
             const response = await fetch('http://localhost:5001/candidatures', {
                 method: 'POST',
@@ -52,14 +79,14 @@ export default function ApplyForm({ ad, onClose }) {
                 throw new Error(data.error || 'Erreur lors de la soumission');
             }
 
-            setSuccess(true);
+            setSuccess('Candidature envoyée avec succès !');
             setTimeout(() => {
                 onClose();
             }, 2000);
         } catch (err) {
-            setError(err.message);
+            setError(err.message || 'Une erreur est survenue');
         } finally {
-            setIsSubmitting(false);
+            setLoading(false);
         }
     };
 
@@ -87,7 +114,7 @@ export default function ApplyForm({ ad, onClose }) {
 
                     {success && (
                         <div className="bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded">
-                            Candidature envoyée avec succès !
+                            {success}
                         </div>
                     )}
 
@@ -99,9 +126,9 @@ export default function ApplyForm({ ad, onClose }) {
                             <input
                                 type="text"
                                 name="first_name"
+                                value={formData.first_name}
+                                onChange={handleInputChange}
                                 required
-                                value={firstName}
-                                onChange={(e) => setFirstName(e.target.value)}
                                 className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-[var(--secondary)]"
                             />
                         </div>
@@ -113,9 +140,9 @@ export default function ApplyForm({ ad, onClose }) {
                             <input
                                 type="text"
                                 name="last_name"
+                                value={formData.last_name}
+                                onChange={handleInputChange}
                                 required
-                                value={lastName}
-                                onChange={(e) => setLastName(e.target.value)}
                                 className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-[var(--tertiary)]"
                             />
                         </div>
@@ -129,11 +156,11 @@ export default function ApplyForm({ ad, onClose }) {
                             <input
                                 type="number"
                                 name="age"
+                                value={formData.age}
+                                onChange={handleInputChange}
                                 required
                                 min="16"
                                 max="100"
-                                value={age}
-                                onChange={(e) => setAge(e.target.value)}
                                 className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-[var(--secondary)]"
                             />
                         </div>
@@ -145,9 +172,9 @@ export default function ApplyForm({ ad, onClose }) {
                             <input
                                 type="email"
                                 name="email"
+                                value={formData.email}
+                                onChange={handleInputChange}
                                 required
-                                value={email}
-                                onChange={(e) => setEmail(e.target.value)}
                                 className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-[var(--tertiary)]"
                             />
                         </div>
@@ -161,9 +188,9 @@ export default function ApplyForm({ ad, onClose }) {
                             <input
                                 type="tel"
                                 name="phone"
+                                value={formData.phone}
+                                onChange={handleInputChange}
                                 required
-                                value={phone}
-                                onChange={(e) => setPhone(e.target.value)}
                                 className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-[var(--secondary)]"
                             />
                         </div>
@@ -175,9 +202,9 @@ export default function ApplyForm({ ad, onClose }) {
                             <input
                                 type="text"
                                 name="location"
+                                value={formData.location}
+                                onChange={handleInputChange}
                                 required
-                                value={location}
-                                onChange={(e) => setLocation(e.target.value)}
                                 className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-[var(--tertiary)]"
                             />
                             <label className='text-xs text-gray-600'>Format attendu: Ville, Pays</label>
@@ -193,7 +220,7 @@ export default function ApplyForm({ ad, onClose }) {
                             name="cv"
                             required
                             accept=".pdf,.docx"
-                            onChange={(e) => setCv(e.target.files[0])}
+                            onChange={(e) => handleFileChange(e, 'cv')}
                             className="file:bg-gray-300 file:px-2 file:py-1 file:mr-2 file:rounded file:text-sm file:cursor-pointer w-full px-3 py-2 border-2 border-dashed border-gray-300 rounded-lg hover:border-[var(--secondary)] transition-colors duration-200"
                         />
                         <label className='text-xs text-gray-600'>Fichiers acceptés : .pdf, .docx</label>
@@ -207,7 +234,7 @@ export default function ApplyForm({ ad, onClose }) {
                             type="file"
                             name="cover_letter"
                             accept=".pdf,.docx"
-                            onChange={(e) => setCoverLetter(e.target.files[0])}
+                            onChange={(e) => handleFileChange(e, 'cover_letter')}
                             className="file:bg-gray-300 file:px-2 file:py-1 file:mr-2 file:rounded file:text-sm file:cursor-pointer w-full px-3 py-2 border-2 border-dashed border-gray-300 rounded-lg hover:border-[var(--tertiary)] transition-colors duration-200"
                         />
                         <label className='text-xs text-gray-600'>Fichiers acceptés : .pdf, .docx</label>
@@ -219,9 +246,9 @@ export default function ApplyForm({ ad, onClose }) {
                         </label>
                         <textarea
                             name="message"
+                            value={formData.message}
+                            onChange={handleInputChange}
                             rows="4"
-                            value={message}
-                            onChange={(e) => setMessage(e.target.value)}
                             className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-[var(--secondary)]"
                             placeholder="Parlez-nous de votre motivation..."
                         />
@@ -237,11 +264,11 @@ export default function ApplyForm({ ad, onClose }) {
                         </button>
                         <button
                             type="submit"
-                            disabled={isSubmitting}
+                            disabled={loading}
                             className="flex-1 bg-gradient-to-r from-[var(--tertiary)] to-[var(--secondary)] text-white py-3 rounded-lg hover:opacity-80 disabled:opacity-50 flex items-center justify-center gap-2"
                         >
-                            {isSubmitting ? 'Envoi...' : 'Envoyer ma candidature'}
-                            <FontAwesomeIcon icon={faPaperPlane} />
+                            {loading ? 'Envoi...' : 'Envoyer ma candidature'}
+                            {!loading && <FontAwesomeIcon icon={faPaperPlane} />}
                         </button>
                     </div>
                 </form>

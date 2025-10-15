@@ -31,7 +31,7 @@ def get_company(company_id):
 @companies_bp.route('/companies', methods=['POST'])
 def add_company():
     try:
-        data = request.json
+        data = request.form.to_dict()
         if not data:
             return jsonify({"error": "Missing data"}), 400
 
@@ -92,7 +92,7 @@ def update_company(company_id):
         if not company:
             return jsonify({"error": "Company not found"}), 404
 
-        data = request.json
+        data = request.form.to_dict()
         if not data:
             return jsonify({"error": "Missing data"}), 400
 
@@ -131,7 +131,7 @@ def update_company_put(company_id):
         if not company:
             return jsonify({"error": "Company not found"}), 404
 
-        data = request.json
+        data = request.form.to_dict()
         if not data:
             return jsonify({"error": "Missing data"}), 400
 
@@ -146,9 +146,9 @@ def update_company_put(company_id):
                 return jsonify({"error": "Email already in use"}), 400
             company.email = data.get('email', company.email)
 
-        if company.logo:
-            delete_file(company.logo)
         if 'logo' in request.files and request.files['logo'].filename:
+            if company.logo:
+                delete_file(company.logo)
             company.logo = upload_file(
                 request.files['logo'],
                 Companies.MINIO_LOGO_FOLDER,

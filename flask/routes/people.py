@@ -69,7 +69,7 @@ def update_person(person_id):
         if not person:
             return jsonify({"error": "Person not found"}), 404
 
-        data = request.json
+        data = request.form.to_dict()
         if not data:
             return jsonify({"error": "Missing data"}), 400
 
@@ -120,7 +120,7 @@ def update_person_put(person_id):
         if not person:
             return jsonify({"error": "Person not found"}), 404
 
-        data = request.json
+        data = request.form.to_dict()
         if not data:
             return jsonify({"error": "Missing data"}), 400
 
@@ -139,18 +139,18 @@ def update_person_put(person_id):
         if 'password' in data and data.get('password'):
             person.set_password(data['password'])
 
-        if person.profile_photo:
-            delete_file(person.profile_photo)
         if 'profile_photo' in request.files and request.files['profile_photo'].filename:
+            if person.profile_photo:
+                delete_file(person.profile_photo)
             person.profile_photo = upload_file(
                 request.files['profile_photo'],
                 People.PROFILE_PHOTO_FOLDER,
                 person.id
             )
 
-        if person.cv:
-            delete_file(person.cv)
         if 'cv' in request.files and request.files['cv'].filename:
+            if person.cv:
+                delete_file(person.cv)
             person.cv = upload_file(
                 request.files['cv'],
                 People.CV_FOLDER,
