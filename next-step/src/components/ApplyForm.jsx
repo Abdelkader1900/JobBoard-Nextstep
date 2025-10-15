@@ -102,7 +102,7 @@ export default function ApplyForm({ ad, onClose }) {
                                 required
                                 value={firstName}
                                 onChange={(e) => setFirstName(e.target.value)}
-                                className="w-full px-3 py-2 border border-gray-300 rounded-lg"
+                                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-[var(--secondary)]"
                             />
                         </div>
 
@@ -116,7 +116,7 @@ export default function ApplyForm({ ad, onClose }) {
                                 required
                                 value={lastName}
                                 onChange={(e) => setLastName(e.target.value)}
-                                className="w-full px-3 py-2 border border-gray-300 rounded-lg"
+                                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-[var(--tertiary)]"
                             />
                         </div>
                     </div>
@@ -134,7 +134,7 @@ export default function ApplyForm({ ad, onClose }) {
                                 max="100"
                                 value={age}
                                 onChange={(e) => setAge(e.target.value)}
-                                className="w-full px-3 py-2 border border-gray-300 rounded-lg"
+                                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-[var(--secondary)]"
                             />
                         </div>
 
@@ -148,7 +148,7 @@ export default function ApplyForm({ ad, onClose }) {
                                 required
                                 value={email}
                                 onChange={(e) => setEmail(e.target.value)}
-                                className="w-full px-3 py-2 border border-gray-300 rounded-lg"
+                                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-[var(--tertiary)]"
                             />
                         </div>
                     </div>
@@ -164,7 +164,7 @@ export default function ApplyForm({ ad, onClose }) {
                                 required
                                 value={phone}
                                 onChange={(e) => setPhone(e.target.value)}
-                                className="w-full px-3 py-2 border border-gray-300 rounded-lg"
+                                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-[var(--secondary)]"
                             />
                         </div>
 
@@ -178,9 +178,9 @@ export default function ApplyForm({ ad, onClose }) {
                                 required
                                 value={location}
                                 onChange={(e) => setLocation(e.target.value)}
-                                className="w-full px-3 py-2 border border-gray-300 rounded-lg"
+                                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-[var(--tertiary)]"
                             />
-                            <label className='text-xs text-gray-600'>Ville, Pays - En cas de fausses informations votre candidature ne sera pas prise en compte.</label>
+                            <label className='text-xs text-gray-600'>Format attendu: Ville, Pays</label>
                         </div>
                     </div>
 
@@ -194,35 +194,35 @@ export default function ApplyForm({ ad, onClose }) {
                             required
                             accept=".pdf,.docx"
                             onChange={(e) => setCv(e.target.files[0])}
-                            className="file:bg-gray-300 file:px-2 file:py-1 file:mr-2 file:rounded file:text-sm file:cursor-pointer w-full px-3 py-2 border border-gray-300 rounded-lg"
+                            className="file:bg-gray-300 file:px-2 file:py-1 file:mr-2 file:rounded file:text-sm file:cursor-pointer w-full px-3 py-2 border-2 border-dashed border-gray-300 rounded-lg hover:border-[var(--secondary)] transition-colors duration-200"
                         />
                         <label className='text-xs text-gray-600'>Fichiers acceptés : .pdf, .docx</label>
                     </div>
 
                     <div>
                         <label className="text-sm font-medium">
-                            Lettre de motivation
+                            Lettre de motivation <span className='text-xs opacity-50'>(optionnel)</span>
                         </label>
                         <input
                             type="file"
                             name="cover_letter"
                             accept=".pdf,.docx"
                             onChange={(e) => setCoverLetter(e.target.files[0])}
-                            className="file:bg-gray-300 file:px-2 file:py-1 file:mr-2 file:rounded file:text-sm file:cursor-pointer w-full px-3 py-2 border border-gray-300 rounded-lg"
+                            className="file:bg-gray-300 file:px-2 file:py-1 file:mr-2 file:rounded file:text-sm file:cursor-pointer w-full px-3 py-2 border-2 border-dashed border-gray-300 rounded-lg hover:border-[var(--tertiary)] transition-colors duration-200"
                         />
-                        <label className='text-xs text-gray-600'>Fichiers acceptés : .pdf, .docx (optionnel)</label>
+                        <label className='text-xs text-gray-600'>Fichiers acceptés : .pdf, .docx</label>
                     </div>
 
                     <div>
                         <label className="text-sm font-medium">
-                            Message
+                            Message <span className='text-xs opacity-50'>(optionnel)</span>
                         </label>
                         <textarea
                             name="message"
                             rows="4"
                             value={message}
                             onChange={(e) => setMessage(e.target.value)}
-                            className="w-full px-3 py-2 border border-gray-300 rounded-lg"
+                            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-[var(--secondary)]"
                             placeholder="Parlez-nous de votre motivation..."
                         />
                     </div>
