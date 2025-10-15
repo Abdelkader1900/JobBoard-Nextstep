@@ -5,8 +5,8 @@ import { useRouter } from 'next/navigation';
 
 export default function Home() {
     return(
-        <div className ="flex justify-center items-center bg-[url('/bg-login.jpg')] bg-cover bg-fixed bg-center bg-opacity-10 py-6 w-full min-h-screen">
-                <div className="w-1/2 h-full text-center bg-linear-to-b via-[var(--primary)]50 from-[var(--secondary)]/50 to-[var(--tertiary)]/50 rounded-xl m-10 flex flex-col"> 
+        <div className ="flex justify-center items-center bg-[url('/bg-login.jpg')] bg-cover bg-fixed bg-center bg-opacity-10 py-6 w-full h-[calc(100vh-64px)]">
+                <div className="w-1/2 text-center bg-linear-to-b via-[var(--primary)]50 from-[var(--secondary)]/50 to-[var(--tertiary)]/50 rounded-xl m-10 flex flex-col"> 
                     <h3 className = "text-shadow-lg shadow-sm rounded-lg p-2 text-white text-3xl uppercase font-bold text-center">LOGIN</h3>
                     <form className="flex flex-row justify-center "action="">
                     <div className = "p-4 mt-5 flex flex-col justify-center items-center">
@@ -22,7 +22,7 @@ export default function Home() {
                         <div className="w-full text-center">
                             <hr className="my-2 border-white/60" />
                             <p className="text-white"> Pas de compte ?
-                                <a href="/register" className="font-bold text-[var(--secondary)] underline hover:bg-indigo-700/50">
+                                <a href="/register" className=" ml-2 font-bold text-[var(--secondary)] underline hover:bg-indigo-700/50">
                                     Inscrivez-vous ici </a>
                             </p>
                         </div>

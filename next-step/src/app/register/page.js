@@ -30,7 +30,7 @@ export default function Home() {
                         <div className="w-full text-center">
                             <hr className="my-2 border-white/60" />
                             <p className="text-white"> Vous avez déja un compte ? 
-                                <a href="/login" className="font-bold text-[var(--secondary)] underline hover:bg-indigo-700/50">
+                                <a href="/login" className="ml-2 font-bold text-[var(--secondary)] underline hover:bg-indigo-700/50">
                                     Connectez-vous ici </a>
                             </p>
                         </div>
