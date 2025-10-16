@@ -11,7 +11,7 @@ auth_bp = Blueprint("auth", __name__)
 @auth_bp.route("/register/people", methods=["POST"])
 def register_people():
     try:
-        data = request.form.to_dict()
+        data = request.json
         if not data:
             return jsonify({"error": "Données manquantes"}), 400
 
@@ -19,34 +19,15 @@ def register_people():
             return jsonify({"error": "Utilisateur déjà existant"}), 400
         
         user = People()
-        user.email = data.get('email')
-        user.first_name = data.get('first_name')
-        user.last_name = data.get('last_name')
-        user.age = data.get('age')
-        user.phone = data.get('phone') 
-        user.location = data.get('location') 
-        user.set_password(data.get('password'))
-        
+        user.email = data['email']
+        user.first_name = data['first_name']
+        user.last_name = data['last_name']
+        user.phone = data['phone'] 
+        user.set_password(data['password'])
+
         db.session.add(user)
         db.session.commit()
-        
-        if 'profile_photo' in request.files and request.files['profile_photo'].filename:
-            user.profile_photo = upload_file(
-                request.files['profile_photo'], 
-                People.PROFILE_PHOTO_FOLDER, 
-                user.id
-            )
 
-        if 'cv' in request.files and request.files['cv'].filename:
-            user.cv = upload_file(
-                request.files['cv'],
-                People.CV_FOLDER,
-                user.id
-            )
-        
-        if ('profile_photo' in request.files and request.files['profile_photo'].filename) or ('cv' in request.files and request.files['cv'].filename):
-            db.session.commit()
-        
         token = jwt.encode({
             "sub": str(user.id),
             "email": user.email,
@@ -69,7 +50,7 @@ def register_people():
 @auth_bp.route("/login/people", methods=["POST"])
 def login_people():
     try:
-        data = request.json or {}
+        data = request.json
 
         user = People.query.filter_by(email=data.get('email')).first()
         if not user :
@@ -141,7 +122,7 @@ def register_companies():
 @auth_bp.route("/login/companies", methods=["POST"])
 def login_companies():
     try:
-        data = request.json or {}
+        data = request.json
 
         companies = Companies.query.filter_by(email=data.get('email')).first()
         if not companies:
