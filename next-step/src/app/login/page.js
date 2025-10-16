@@ -17,7 +17,7 @@ export default function Home() {
                         <label htmlFor="password" className="text-shadow-lg text-white text-sm font-semibold required ">Password</label>
                         <input className ="p-2 w-80% border-[#EC8342] border-2 bg-indigo-200 rounded-xl" type="text" name="password" required placeholder ="Password"></input>
 
-                        <button className="m-10 border-2 border-[var(--primary)] p-2 rounded-lg text-white cursor-pointer hover:bg-linear-to-r via-[var(--primary)] from-[var(--secondary)] to-[var(--tertiary)] ">Log In</button>
+                        <button type= "submit" className="m-10 border-2 border-[var(--primary)] p-2 rounded-lg text-white cursor-pointer hover:bg-linear-to-r via-[var(--primary)] from-[var(--secondary)] to-[var(--tertiary)] ">Log In</button>
 
                         <div className="w-full text-center">
                             <hr className="my-2 border-white/60" />
