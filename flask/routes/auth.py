@@ -8,8 +8,8 @@ from services.minio_service import upload_file
 
 auth_bp = Blueprint("auth", __name__)
 
-@auth_bp.route("/people/register", methods=["POST"])
-def register():
+@auth_bp.route("/register/people", methods=["POST"])
+def register_people():
     try:
         data = request.form.to_dict()
         if not data:
@@ -66,8 +66,8 @@ def register():
         return jsonify({"error": str(e)}), 500
 
 
-@auth_bp.route("/peopple/login", methods=["POST"])
-def login():
+@auth_bp.route("/login/people", methods=["POST"])
+def login_people():
     try:
         data = request.json or {}
 
@@ -89,8 +89,8 @@ def login():
     except Exception as e:
         return jsonify({"error": str(e)}), 500
 
-@auth_bp.route("/companies/register", methods=["POST"])
-def register():
+@auth_bp.route("/register/companies", methods=["POST"])
+def register_companies():
     try:
         data = request.form.to_dict()
         if not data:
@@ -138,8 +138,8 @@ def register():
         return jsonify({"error": str(e)}), 500
 
 
-@auth_bp.route("/companies/login", methods=["POST"])
-def login():
+@auth_bp.route("/login/companies", methods=["POST"])
+def login_companies():
     try:
         data = request.json or {}
 
