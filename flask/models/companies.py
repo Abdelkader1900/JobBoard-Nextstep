@@ -1,4 +1,4 @@
-from models import db
+from models import db, bcrypt
 import uuid
 from sqlalchemy.dialects.postgresql import UUID
 
@@ -14,3 +14,11 @@ class Companies(db.Model):
     website_link = db.Column(db.String(255))
     company_size = db.Column(db.String(50)) 
     description = db.Column(db.Text)
+    password_hash = db.Column(db.String(128), nullable=True)
+
+    def set_password(self, password):
+        self.password_hash = bcrypt.generate_password_hash(password).decode('utf-8')
+
+    def check_password(self, password):
+        return bcrypt.check_password_hash(self.password_hash, password)
+

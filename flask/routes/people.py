@@ -33,12 +33,13 @@ def get_person(person_id):
     try:
         person = People.query.get(person_id)
         if not person:
-            return jsonify({"error": "Person not found"}), 404
+            return jsonify({"error": "Utilisateur non trouvé"}), 404
 
         return jsonify(return_person(person)), 200
 
     except Exception as e:
-        return jsonify({"error": "Failed to retrieve person", "details": str(e)}), 500
+        print(e)
+        return jsonify({"error": "Échec de la récupération de l'utilisateur", "details": str(e)}), 500
 
 
 @people_bp.route('/people/<uuid:person_id>', methods=['DELETE'])
@@ -46,7 +47,7 @@ def delete_person(person_id):
     try:
         person = People.query.get(person_id)
         if not person:
-            return jsonify({"error": "Person not found"}), 404
+            return jsonify({"error": "Utilisateur non trouvé"}), 404
 
         if person.profile_photo:
             delete_file(person.profile_photo)
@@ -56,22 +57,23 @@ def delete_person(person_id):
         db.session.delete(person)
         db.session.commit()
 
-        return jsonify({"message": "Person deleted"}), 200
+        return jsonify({"message": "Utilisateur supprimé"}), 200
 
     except Exception as e:
+        print(e)
         db.session.rollback()
-        return jsonify({"error": "Failed to delete person", "details": str(e)}), 500
+        return jsonify({"error": "Échec de la suppression de l'utilisateur", "details": str(e)}), 500
 
 @people_bp.route('/people/<uuid:person_id>', methods=['PATCH'])
 def update_person(person_id):
     try:
         person = People.query.get(person_id)
         if not person:
-            return jsonify({"error": "Person not found"}), 404
+            return jsonify({"error": "Utilisateur non trouvé"}), 404
 
         data = request.form.to_dict()
         if not data:
-            return jsonify({"error": "Missing data"}), 400
+            return jsonify({"error": "Données manquantes"}), 400
 
         for key in ['first_name', 'last_name', 'age', 'phone', 'location']:
             if key in data and data[key]:
@@ -80,7 +82,7 @@ def update_person(person_id):
         if 'email' in data and data.get('email'):
             existing_person = People.query.filter_by(email=data['email']).first()
             if existing_person and existing_person.id != person.id:
-                return jsonify({"error": "Email already in use"}), 400
+                return jsonify({"error": "Email déjà utilisé"}), 400
             person.email = data['email']
 
         if 'password' in data and data.get('password'):
@@ -110,19 +112,20 @@ def update_person(person_id):
         return jsonify(return_person(person)), 200
 
     except Exception as e:
+        print(e)
         db.session.rollback()
-        return jsonify({"error": "Failed to update person", "details": str(e)}), 500
+        return jsonify({"error": "Échec de la mise à jour de l'utilisateur", "details": str(e)}), 500
 
 @people_bp.route('/people/<uuid:person_id>', methods=['PUT'])
 def update_person_put(person_id):
     try:
         person = People.query.get(person_id)
         if not person:
-            return jsonify({"error": "Person not found"}), 404
+            return jsonify({"error": "Utilisateur non trouvé"}), 404
 
         data = request.form.to_dict()
         if not data:
-            return jsonify({"error": "Missing data"}), 400
+            return jsonify({"error": "Données manquantes"}), 400
 
         person.first_name = data.get('first_name', person.first_name)
         person.last_name = data.get('last_name', person.last_name)
@@ -133,7 +136,7 @@ def update_person_put(person_id):
         if 'email' in data:
             existing_person = People.query.filter_by(email=data['email']).first()
             if existing_person and existing_person.id != person.id:
-                return jsonify({"error": "Email already in use"}), 400
+                return jsonify({"error": "Email déjà utilisé"}), 400
             person.email = data.get('email', person.email)
 
         if 'password' in data and data.get('password'):
@@ -163,8 +166,9 @@ def update_person_put(person_id):
         return jsonify(return_person(person)), 200
 
     except Exception as e:
+        print(e)
         db.session.rollback()
-        return jsonify({"error": "Failed to update person", "details": str(e)}), 500
+        return jsonify({"error": "Échec de la mise à jour de l'utilisateur", "details": str(e)}), 500
 
 @people_bp.route('/people', methods=['GET'])
 def get_all_people():
@@ -176,7 +180,8 @@ def get_all_people():
         return jsonify({"people": people_data}), 200
 
     except Exception as e:
-        return jsonify({"error": "Failed to retrieve people", "details": str(e)}), 500
+        print(e)
+        return jsonify({"error": "Échec de la récupération des utilisateurs", "details": str(e)}), 500
 
 
 @people_bp.route('/people/admin/<uuid:person_id>', methods=['PATCH'])
@@ -184,7 +189,7 @@ def toggle_admin(person_id):
     try:
         person = People.query.get(person_id)
         if not person:
-            return jsonify({"error": "Person not found"}), 404
+            return jsonify({"error": "Utilisateur non trouvé"}), 404
 
         person.is_admin = not person.is_admin
         db.session.add(person)
@@ -194,5 +199,6 @@ def toggle_admin(person_id):
 
     except Exception as e:
         db.session.rollback()
-        return jsonify({"error": "Failed to update admin status", "details": str(e)}), 500
+        print(e)
+        return jsonify({"error": "Échec de la mise à jour du statut d'administrateur", "details": str(e)}), 500
     

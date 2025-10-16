@@ -50,4 +50,5 @@ def search_ads():
 
         return jsonify(results), 200
     except Exception as e:
-        return jsonify({"error": "Failed to perform search", "details": str(e)}), 500
+        print(e)
+        return jsonify({"error": "Erreur lors de la recherche", "details": str(e)}), 500

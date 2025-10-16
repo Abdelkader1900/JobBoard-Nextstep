@@ -1,7 +1,7 @@
 from models import db, bcrypt
 import uuid
 from sqlalchemy.dialects.postgresql import UUID
-from sqlalchemy import CheckConstraint
+
 
 class People(db.Model):
     __tablename__ = 'people'

@@ -32,12 +32,13 @@ def get_candidature(candidature_id):
     try:
         candidature = Candidatures.query.get(candidature_id)
         if not candidature:
-            return jsonify({"error": "Candidature not found"}), 404
+            return jsonify({"error": "Candidature non trouvée"}), 404
 
         return jsonify(return_candidature(candidature)), 200
 
     except Exception as e:
-        return jsonify({"error": "Failed to retrieve candidature", "details": str(e)}), 500
+        print(e)
+        return jsonify({"error": "Échec de la récupération de la candidature", "details": str(e)}), 500
 
 @candidatures_bp.route('/candidatures', methods=['POST'])
 def add_candidature():
@@ -46,17 +47,17 @@ def add_candidature():
 
         ad = Ads.query.get(data.get('ads_id'))
         if not ad:
-            return jsonify({"error": "Ad not found"}), 404
+            return jsonify({"error": "Annonce non trouvée"}), 404
 
         person = None
         if data.get('person_id'):
             person = People.query.get(data.get('person_id'))
             if not person:
-                return jsonify({"error": "Person not found"}), 404
+                return jsonify({"error": "Personne non trouvée"}), 404
 
             existing_candidature = Candidatures.query.filter_by(person_id=person.id, ads_id=ad.id).first()
             if existing_candidature:
-                return jsonify({"error": "Candidature already exists for this person and ad"}), 400
+                return jsonify({"error": "Candidature déjà existante pour cette personne et cette annonce"}), 400
 
             candidature = Candidatures(
                 id=uuid.uuid4(),  
@@ -66,11 +67,11 @@ def add_candidature():
             )
         else:
             if not data.get('email'):
-                return jsonify({"error": "Email is required for anonymous candidatures"}), 400
+                return jsonify({"error": "L'email est requis pour les candidatures anonymes"}), 400
 
             existing_candidature = Candidatures.query.filter_by(email=data.get('email'), ads_id=ad.id).first()
             if existing_candidature:
-                return jsonify({"error": "Candidature already exists for this email and ad"}), 400
+                return jsonify({"error": "Candidature déjà existante pour cet email et cette annonce"}), 400
 
             candidature = Candidatures(
                 id=uuid.uuid4(),  
@@ -106,14 +107,15 @@ def add_candidature():
 
     except Exception as e:
         db.session.rollback()
-        return jsonify({"error": "Failed to add candidature", "details": str(e)}), 500
+        print(e)
+        return jsonify({"error": "Échec de l'ajout de la candidature", "details": str(e)}), 500
 
 @candidatures_bp.route('/candidatures/<uuid:candidature_id>', methods=['DELETE'])
 def delete_candidature(candidature_id):
     try:
         candidature = Candidatures.query.get(candidature_id)
         if not candidature:
-            return jsonify({"error": "Candidature not found"}), 404
+            return jsonify({"error": "Candidature non trouvée"}), 404
 
         if candidature.cv:
             delete_file(candidature.cv)
@@ -123,22 +125,23 @@ def delete_candidature(candidature_id):
         db.session.delete(candidature)
         db.session.commit()
 
-        return jsonify({"message": "Candidature deleted"}), 200
+        return jsonify({"message": "Candidature supprimée"}), 200
 
     except Exception as e:
         db.session.rollback()
-        return jsonify({"error": "Failed to delete candidature", "details": str(e)}), 500
+        print(e)
+        return jsonify({"error": "Échec de la suppression de la candidature", "details": str(e)}), 500
     
 @candidatures_bp.route('/candidatures/<uuid:candidature_id>', methods=['PATCH'])
 def update_candidature(candidature_id):
     try:
         candidature = Candidatures.query.get(candidature_id)
         if not candidature:
-            return jsonify({"error": "Candidature not found"}), 404
+            return jsonify({"error": "Candidature non trouvée"}), 404
 
         data = request.form.to_dict()
         if not data:
-            return jsonify({"error": "Missing data"}), 400
+            return jsonify({"error": "Données manquantes"}), 400
         if candidature.person_id:
             if "message" in data and data["message"]:
                 setattr(candidature, "message", data["message"])
@@ -172,18 +175,19 @@ def update_candidature(candidature_id):
 
     except Exception as e:
         db.session.rollback()
-        return jsonify({"error": "Failed to update candidature", "details": str(e)}), 500
+        print(e)
+        return jsonify({"error": "Échec de la mise à jour de la candidature", "details": str(e)}), 500
     
 @candidatures_bp.route('/candidatures/<uuid:candidature_id>', methods=['PUT'])
 def update_candidature_put(candidature_id):
     try:
         candidature = Candidatures.query.get(candidature_id)
         if not candidature:
-            return jsonify({"error": "Candidature not found"}), 404
+            return jsonify({"error": "Candidature non trouvée"}), 404
 
         data = request.form.to_dict()
         if not data:
-            return jsonify({"error": "Missing data"}), 400
+            return jsonify({"error": "Données manquantes"}), 400
 
         if candidature.person_id:
             candidature.message = data.get("message", candidature.message)
@@ -230,14 +234,15 @@ def update_candidature_put(candidature_id):
 
     except Exception as e:
         db.session.rollback()
-        return jsonify({"error": "Failed to update candidature", "details": str(e)}), 500
+        print(e)
+        return jsonify({"error": "Échec de la mise à jour de la candidature", "details": str(e)}), 500
 
 @candidatures_bp.route('/ads/<uuid:ad_id>/candidatures', methods=['GET'])
 def get_candidatures_for_ad(ad_id):
     try:
         ad = Ads.query.get(ad_id)
         if not ad:
-            return jsonify({"error": "Ad not found"}), 404
+            return jsonify({"error": "Annonce non trouvée"}), 404
 
         candidatures = Candidatures.query.filter_by(ads_id=ad.id).all()
         candidature_data = []
@@ -246,14 +251,15 @@ def get_candidatures_for_ad(ad_id):
         return jsonify({"candidatures": candidature_data}), 200
 
     except Exception as e:
-        return jsonify({"error": "Failed to retrieve candidatures", "details": str(e)}), 500
+        print(e)
+        return jsonify({"error": "Échec de la récupération des candidatures", "details": str(e)}), 500
     
 @candidatures_bp.route('/people/<uuid:person_id>/candidatures', methods=['GET'])
 def get_candidatures_for_person(person_id):
     try:
         person = People.query.get(person_id)
         if not person:
-            return jsonify({"error": "Person not found"}), 404
+            return jsonify({"error": "Personne non trouvée"}), 404
 
         candidatures = Candidatures.query.filter_by(person_id=person.id).all()
         candidature_data = []
@@ -263,7 +269,8 @@ def get_candidatures_for_person(person_id):
 
 
     except Exception as e:
-        return jsonify({"error": "Failed to retrieve candidatures", "details": str(e)}), 500
+        print(e)
+        return jsonify({"error": "Échec de la récupération des candidatures", "details": str(e)}), 500
     
 @candidatures_bp.route('/candidatures', methods=['GET'])
 def get_all_candidatures():
@@ -275,7 +282,8 @@ def get_all_candidatures():
         return jsonify({"candidatures": candidature_data}), 200
 
     except Exception as e:
-        return jsonify({"error": "Failed to retrieve candidatures", "details": str(e)}), 500
+        print(e)
+        return jsonify({"error": "Échec de la récupération des candidatures", "details": str(e)}), 500
     
 @candidatures_bp.route('/candidatures/email/<string:email>', methods=['GET'])
 def get_candidature_by_email(email):
@@ -290,7 +298,7 @@ def get_candidature_by_email(email):
         all_candidatures = candidatures_with_person_id + candidatures_without_person_id
 
         if not all_candidatures:
-            return jsonify({"error": "No candidatures found for this email"}), 404
+            return jsonify({"error": "aucune candidature trouvée pour cet email"}), 404
         
         candidature_data = []
         for candidature in all_candidatures:
@@ -298,4 +306,5 @@ def get_candidature_by_email(email):
         return jsonify({"candidatures": candidature_data}), 200
 
     except Exception as e:
-        return jsonify({"error": "Failed to retrieve candidatures", "details": str(e)}), 500
+        print(e)
+        return jsonify({"error": "Échec de la récupération des candidatures", "details": str(e)}), 500

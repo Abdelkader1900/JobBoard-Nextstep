@@ -21,26 +21,27 @@ def get_company(company_id):
     try:
         company = Companies.query.get(company_id)
         if not company:
-            return jsonify({"error": "Company not found"}), 404
+            return jsonify({"error": "Entreprise non trouvée"}), 404
 
         return jsonify(return_company(company)), 200
 
     except Exception as e:
-        return jsonify({"error": "Failed to retrieve company", "details": str(e)}), 500
+        print(e)
+        return jsonify({"error": "Échec de la récupération de l'entreprise", "details": str(e)}), 500
 
 @companies_bp.route('/companies', methods=['POST'])
 def add_company():
     try:
         data = request.form.to_dict()
         if not data:
-            return jsonify({"error": "Missing data"}), 400
+            return jsonify({"error": "Données manquantes"}), 400
 
         if not data.get('email'):
-            return jsonify({"error": "Email is required"}), 400
+            return jsonify({"error": "L'email est requis"}), 400
 
         existing_company = Companies.query.filter(Companies.email.ilike(data['email'])).first()
         if existing_company:
-            return jsonify({"error": "Email already exists"}), 400
+            return jsonify({"error": "L'email existe déjà"}), 400
 
         company = Companies(
             name=data.get('name'),
@@ -63,15 +64,16 @@ def add_company():
         return jsonify(return_company(company)), 201
 
     except Exception as e:
+        print(e)
         db.session.rollback()
-        return jsonify({"error": "Failed to add company", "details": str(e)}), 500
+        return jsonify({"error": "Échec de l'ajout de l'entreprise", "details": str(e)}), 500
 
 @companies_bp.route('/companies/<uuid:company_id>', methods=['DELETE'])
 def delete_company(company_id):
     try:
         company = Companies.query.get(company_id)
         if not company:
-            return jsonify({"error": "Company not found"}), 404
+            return jsonify({"error": "Entreprise non trouvée"}), 404
 
         if company.logo:
             delete_file(company.logo)
@@ -79,22 +81,23 @@ def delete_company(company_id):
         db.session.delete(company)
         db.session.commit()
 
-        return jsonify({"message": "Company deleted"}), 200
+        return jsonify({"message": "Entreprise supprimée"}), 200
 
     except Exception as e:
+        print(e)
         db.session.rollback()
-        return jsonify({"error": "Failed to delete company", "details": str(e)}), 500
+        return jsonify({"error": "Échec de la suppression de l'entreprise", "details": str(e)}), 500
 
 @companies_bp.route('/companies/<uuid:company_id>', methods=['PATCH'])
 def update_company(company_id):
     try:
         company = Companies.query.get(company_id)
         if not company:
-            return jsonify({"error": "Company not found"}), 404
+            return jsonify({"error": "Entreprise non trouvée"}), 404
 
         data = request.form.to_dict()
         if not data:
-            return jsonify({"error": "Missing data"}), 400
+            return jsonify({"error": "Données manquantes"}), 400
 
         for key in ['name', 'website_link', 'company_size', 'description']:
             if key in data and data[key]:
@@ -103,7 +106,7 @@ def update_company(company_id):
         if 'email' in data and data.get('email'):
             existing_company = Companies.query.filter(Companies.email.ilike(data['email'])).first()
             if existing_company and existing_company.id != company.id:
-                return jsonify({"error": "Email already in use"}), 400
+                return jsonify({"error": "L'email est déjà utilisé"}), 400
             company.email = data['email']
 
         if 'logo' in request.files and request.files['logo'].filename:
@@ -121,19 +124,20 @@ def update_company(company_id):
         return jsonify(return_company(company)), 200
 
     except Exception as e:
+        print(e)
         db.session.rollback()
-        return jsonify({"error": "Failed to update company", "details": str(e)}), 500
+        return jsonify({"error": "Échec de la mise à jour de l'entreprise", "details": str(e)}), 500
 
 @companies_bp.route('/companies/<uuid:company_id>', methods=['PUT'])
 def update_company_put(company_id):
     try:
         company = Companies.query.get(company_id)
         if not company:
-            return jsonify({"error": "Company not found"}), 404
+            return jsonify({"error": "Entreprise non trouvée"}), 404
 
         data = request.form.to_dict()
         if not data:
-            return jsonify({"error": "Missing data"}), 400
+            return jsonify({"error": "Données manquantes"}), 400
 
         company.name = data.get('name', company.name)
         company.website_link = data.get('website_link', company.website_link)
@@ -143,7 +147,7 @@ def update_company_put(company_id):
         if 'email' in data:
             existing_company = Companies.query.filter(Companies.email.ilike(data['email'])).first()
             if existing_company and existing_company.id != company.id:
-                return jsonify({"error": "Email already in use"}), 400
+                return jsonify({"error": "L'email est déjà utilisé"}), 400
             company.email = data.get('email', company.email)
 
         if 'logo' in request.files and request.files['logo'].filename:
@@ -161,8 +165,9 @@ def update_company_put(company_id):
         return jsonify(return_company(company)), 200
 
     except Exception as e:
+        print(e)
         db.session.rollback()
-        return jsonify({"error": "Failed to update company", "details": str(e)}), 500
+        return jsonify({"error": "Échec de la mise à jour de l'entreprise", "details": str(e)}), 500
 
 @companies_bp.route('/companies', methods=['GET'])
 def get_all_companies():
@@ -174,28 +179,31 @@ def get_all_companies():
         return jsonify({"companies": companies_data}), 200
 
     except Exception as e:
-        return jsonify({"error": "Failed to retrieve companies", "details": str(e)}), 500
+        print(e)
+        return jsonify({"error": "Échec de la récupération des entreprises", "details": str(e)}), 500
 
 @companies_bp.route('/companies/email/<string:email>', methods=['GET'])
 def get_company_by_email(email):
     try:
         company = Companies.query.filter(Companies.email.ilike(email)).first()
         if not company:
-            return jsonify({"error": "Company not found"}), 404
+            return jsonify({"error": "Entreprise non trouvée"}), 404
 
         return jsonify(return_company(company)), 200
 
     except Exception as e:
-        return jsonify({"error": "Failed to retrieve company", "details": str(e)}), 500
+        print(e)
+        return jsonify({"error": "Échec de la récupération de l'entreprisee", "details": str(e)}), 500
 
 @companies_bp.route('/companies/<string:name>', methods=['GET'])
 def get_company_by_name(name):
     try:
         company = Companies.query.filter(Companies.name.ilike(name)).first()
         if not company:
-            return jsonify({"error": "Company not found"}), 404
+            return jsonify({"error": "Entreprise non trouvée"}), 404
 
         return jsonify(return_company(company)), 200
 
     except Exception as e:
-        return jsonify({"error": "Failed to retrieve company", "details": str(e)}), 500
+        print(e)
+        return jsonify({"error": "Échec de la récupération de l'entreprisee", "details": str(e)}), 500

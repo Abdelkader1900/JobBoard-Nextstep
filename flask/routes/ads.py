@@ -27,27 +27,28 @@ def get_ad(ad_id):
     try:
         ad = Ads.query.get(ad_id)
         if not ad:
-            return jsonify({"error": "Ad not found"}), 404
+            return jsonify({"error": "Ad non trouvé"}), 404
 
         return jsonify(return_ad(ad)), 200
 
     except Exception as e:
-        return jsonify({"error": "Failed to retrieve ad", "details": str(e)}), 500
+        print(e)
+        return jsonify({"error": "Échec de la récupération de l'annonce", "details": str(e)}), 500
 
 @ads_bp.route('/ads', methods=['POST'])
 def add_ad():
     try:
         data = request.json
         if not data:
-            return jsonify({"error": "Missing data"}), 400
+            return jsonify({"error": "Données manquantes"}), 400
 
         company = Companies.query.get(data['company_id'])
         if not company:
-            return jsonify({"error": "Company not found"}), 404
+            return jsonify({"error": "Société non trouvée"}), 404
 
         category = Category.query.get(data['category_id'])
         if not category:
-            return jsonify({"error": "Category not found"}), 404
+            return jsonify({"error": "Catégorie non trouvée"}), 404
 
         ad = Ads(
             company_id=company.id,
@@ -67,35 +68,37 @@ def add_ad():
         return jsonify(return_ad(ad)), 201
 
     except Exception as e:
+        print(e)
         db.session.rollback()
-        return jsonify({"error": "Failed to add ad", "details": str(e)}), 500
+        return jsonify({"error": "Échec de l'ajout de l'annonce", "details": str(e)}), 500
 
 @ads_bp.route('/ads/<uuid:ad_id>', methods=['DELETE'])
 def delete_ad(ad_id):
     try:
         ad = Ads.query.get(ad_id)
         if not ad:
-            return jsonify({"error": "Ad not found"}), 404
+            return jsonify({"error": "Ad non trouvé"}), 404
 
         db.session.delete(ad)
         db.session.commit()
 
-        return jsonify({"message": "Ad deleted"}), 200
+        return jsonify({"message": "Ad supprimé"}), 200
 
     except Exception as e:
+        print(e)
         db.session.rollback()
-        return jsonify({"error": "Failed to delete ad", "details": str(e)}), 500
+        return jsonify({"error": "Échec de la suppression de l'annonce", "details": str(e)}), 500
 
 @ads_bp.route('/ads/<uuid:ad_id>', methods=['PATCH'])
 def update_ad(ad_id):
     try:
         ad = Ads.query.get(ad_id)
         if not ad:
-            return jsonify({"error": "Ad not found"}), 404
+            return jsonify({"error": "Ad non trouvé"}), 404
 
         data = request.json
         if not data:
-            return jsonify({"error": "Missing data"}), 400
+            return jsonify({"error": "Données manquantes"}), 400
 
         for key in ['title', 'description', 'location', 'contract_type', 'salary', 'duration', 'required_degree']:
             if key in data and data[key]:
@@ -104,13 +107,13 @@ def update_ad(ad_id):
         if 'company_id' in data and data['company_id']:
             company = Companies.query.get(data['company_id'])
             if not company:
-                return jsonify({"error": "Company not found"}), 404
+                return jsonify({"error": "Société non trouvée"}), 404
             ad.company_id = company.id
 
         if 'category_id' in data and data['category_id']:
             category = Category.query.get(data['category_id'])
             if not category:
-                return jsonify({"error": "Category not found"}), 404
+                return jsonify({"error": "Catégorie non trouvée"}), 404
             ad.category_id = category.id
 
         db.session.add(ad)
@@ -119,19 +122,20 @@ def update_ad(ad_id):
         return jsonify(return_ad(ad)), 200
 
     except Exception as e:
+        print(e)
         db.session.rollback()
-        return jsonify({"error": "Failed to update ad", "details": str(e)}), 500
+        return jsonify({"error": "Echec de la mise à jour de l'annonce", "details": str(e)}), 500
 
 @ads_bp.route('/ads/<uuid:ad_id>', methods=['PUT'])
 def update_ad_put(ad_id):
     try:
         ad = Ads.query.get(ad_id)
         if not ad:
-            return jsonify({"error": "Ad not found"}), 404
+            return jsonify({"error": "Ad non trouvé"}), 404
 
         data = request.json
         if not data:
-            return jsonify({"error": "Missing data"}), 400
+            return jsonify({"error": "Données manquantes"}), 400
 
         ad.title = data.get('title', ad.title)
         ad.description = data.get('description', ad.description)
@@ -144,13 +148,13 @@ def update_ad_put(ad_id):
         if 'company_id' in data:
             company = Companies.query.get(data['company_id'])
             if not company:
-                return jsonify({"error": "Company not found"}), 404
+                return jsonify({"error": "Société non trouvée"}), 404
             ad.company_id = data.get('company_id', ad.company_id)
 
         if 'category_id' in data:
             category = Category.query.get(data['category_id'])
             if not category:
-                return jsonify({"error": "Category not found"}), 404
+                return jsonify({"error": "Catégorie non trouvée"}), 404
             ad.category_id = data.get('category_id', ad.category_id)
 
         db.session.add(ad)
@@ -159,8 +163,9 @@ def update_ad_put(ad_id):
         return jsonify(return_ad(ad)), 200
 
     except Exception as e:
+        print(e)
         db.session.rollback()
-        return jsonify({"error": "Failed to update ad", "details": str(e)}), 500
+        return jsonify({"error": "Echec de la mise à jour de l'annonce", "details": str(e)}), 500
 
 @ads_bp.route('/ads', methods=['GET'])
 def get_all_ads():
@@ -172,7 +177,8 @@ def get_all_ads():
         return jsonify({"ads": ads_data}), 200
 
     except Exception as e:
-        return jsonify({"error": "Failed to retrieve ads", "details": str(e)}), 500
+        print(e)
+        return jsonify({"error": "Erreur lors de la récupération des annonces", "details": str(e)}), 500
 
 
 @ads_bp.route('/ads/ten', methods=['GET'])
@@ -185,14 +191,15 @@ def get_ten_ads():
         return jsonify({"ads": ads_data}), 200
 
     except Exception as e:
-        return jsonify({"error": "Failed to retrieve ads", "details": str(e)}), 500
+        print(e)
+        return jsonify({"error": "Erreur lors de la récupération des annonces", "details": str(e)}), 500
 
 @ads_bp.route('/companies/<uuid:company_id>/ads', methods=['GET'])
 def get_ads_for_company(company_id):
     try:
         company = Companies.query.get(company_id)
         if not company:
-            return jsonify({"error": "Company not found"}), 404
+            return jsonify({"error": "Société non trouvée"}), 404
 
         ads = Ads.query.filter_by(company_id=company.id).all()
         ads_data = []
@@ -201,14 +208,15 @@ def get_ads_for_company(company_id):
         return jsonify({"ads": ads_data}), 200
 
     except Exception as e:
-        return jsonify({"error": "Failed to retrieve ads", "details": str(e)}), 500
+        print(e)
+        return jsonify({"error": "Erreur lors de la récupération des annonces", "details": str(e)}), 500
 
 @ads_bp.route('/categories/<uuid:category_id>/ads', methods=['GET'])
 def get_ads_for_category(category_id):
     try:
         category = Category.query.get(category_id)
         if not category:
-            return jsonify({"error": "Category not found"}), 404
+            return jsonify({"error": "Catégorie non trouvée"}), 404
 
         ads = Ads.query.filter_by(category_id=category.id).all()
         ads_data = []
@@ -217,7 +225,8 @@ def get_ads_for_category(category_id):
         return jsonify({"ads": ads_data}), 200
 
     except Exception as e:
-        return jsonify({"error": "Failed to retrieve ads", "details": str(e)}), 500
+        print(e)
+        return jsonify({"error": "Erreur lors de la récupération des annonces", "details": str(e)}), 500
     
 @ads_bp.route('/ads/<string:title>', methods=['GET'])
 def get_all_ads_by_title(title):
@@ -229,5 +238,6 @@ def get_all_ads_by_title(title):
         return jsonify({"ads": ads_data}), 200
 
     except Exception as e:
-        return jsonify({"error": "Failed to retrieve ads", "details": str(e)}), 500
+        print(e)
+        return jsonify({"error": "Erreur lors de la récupération des annonces", "details": str(e)}), 500
     
