@@ -1,77 +1,68 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 
 export default function Home() {
-
     const router = useRouter();
-    const [formData, setFormData] = useState({
-        email: "", 
-        password: "",
-        lastname:"", 
-        firstname:"", 
-        phone:"",
-    });
 
-    const [formStatus, setFormStatus ] = useState({
-        loading: false,
-        error: null,
-        success: false,
+    const [formvalue, setFormvalue] = useState({email: "", password: "",lastname:"",firstname:"", phone:""});
 
-    });
-
-    const handleSubmit = async (e) => {
-        e.preventDefault();
-        setFormStatus({ loading: true, error: null, success: false });
-
-
-        try { 
-            const formdata_nw = new FormData();
-            formdata_nw.append('email', formData.email);
-            formdata_nw.append('password', formData.password);
-            formdata_nw.append('lastname', formData.lastname);
-            formdata_nw.append('firstname', formData.firstname);
-            formdata_nw.append('phone', formData.phone);
-
-            const res = await fetch("http://localhost:5001/register/people", {
-                method: "POST",
-                body: formdata_nw,
-            });
-            
-            const data = await res.json();
-            if (!res.ok) throw new Error(data?.error || "Erreur serveur");
-
-            setFormStatus({ loading: false, error: null, success: true });
-            
-            router.push('/login');
-        } catch (err) {
-            setFormStatus({ loading: false, error: err.message, success: false });
-
-        }
+    const handleInput =(e) => {
+        const {name, value} = e.target;
+        setFormvalue({...formvalue, [name]:value});
     };
 
+    const handleSubmit = (e) => {
+        e.preventDefault();
+        console.log(formvalue);
+
+        const payload = {
+            email: formvalue.email,
+            password: formvalue.password,
+            first_name: formvalue.firstname,
+            last_name: formvalue.lastname,
+            phone: formvalue.phone,
+        };
     
+        const adresse = "http://127.0.0.1:5001/register/people";
+        const options = {method: "POST", body: JSON.stringify(formvalue),headers: { 'Content-Type': 'application/json'}};
+
+        fetch(adresse, options)
+            .then((response) => response.json())
+            .then((data) => {
+                console.log("Success:", data);
+                alert("Inscription OK");
+                router.push('/login');
+        })
+        .catch((error) => {
+            console.error("Error:", error);
+            alert("Error");
+        });
+    };
+    
+    
+
     return(
             <div className ="flex justify-center items-center bg-[url('/bg-login.jpg')] bg-cover bg-fixed bg-center bg-opacity-10 py-6 w-full min-h-screen">
                 <div className="w-1/2 h-full text-center bg-linear-to-b via-[var(--primary)]50 from-[var(--secondary)]/50 to-[var(--tertiary)]/50 rounded-xl m-10 flex flex-col"> 
                     <h3 className = "text-shadow-lg shadow-sm rounded-lg p-2 text-white text-3xl uppercase font-bold text-center">REGISTER</h3>
-                    <form className="flex flex-row justify-center "action="">
+                    <form onSubmit={handleSubmit} className="flex flex-row justify-center "action="">
                     <div className = "p-4 mt-5 flex flex-col justify-center items-center">
-                        <label htmlFor="FirstName" className="text-shadow-lg text-white text-sm font-semibold ">FirstName</label>
-                        <input className ="p-2 w-80% border-[#EC8342] border-2 bg-indigo-200 rounded-xl" type="text" name="FirstName" placeholder ="FirstName" ></input>
+                        <label htmlFor="firstname" className="text-shadow-lg text-white text-sm font-semibold ">FirstName</label>
+                        <input className ="p-2 w-80% border-[#EC8342] border-2 bg-indigo-200 rounded-xl" type="text" name="firstname" placeholder ="FirstName" value ={formvalue.firstname} onChange={handleInput} required ></input>
 
-                        <label htmlFor="LastName" className="text-shadow-lg text-white text-sm font-semibold ">LastName</label>
-                        <input className ="p-2 w-80% border-[#EC8342] border-2 bg-indigo-200 rounded-xl" type="text" name="LastName" placeholder ="LastName"></input>
+                        <label htmlFor="lastname" className="text-shadow-lg text-white text-sm font-semibold ">LastName</label>
+                        <input className ="p-2 w-80% border-[#EC8342] border-2 bg-indigo-200 rounded-xl" type="text" name="lastname" placeholder ="LastName" value ={formvalue.lastname} onChange={handleInput} required ></input>
 
                         <label htmlFor="phone" className="text-shadow-lg text-white text-sm font-semibold "  >Phone Number</label>
-                        <input className ="p-2 w-80% border-[#EC8342] border-2 bg-indigo-200 rounded-xl" type="tel" name="phone" placeholder ="Phone Number" required></input>
-
-                        <label htmlFor="password" className="text-shadow-lg text-white text-sm font-semibold" >Password</label>
-                        <input className ="p-2 w-80% border-[#EC8342] border-2 bg-indigo-200 rounded-xl" type="text" name="password" placeholder ="######" required></input>
+                        <input className ="p-2 w-80% border-[#EC8342] border-2 bg-indigo-200 rounded-xl" type="tel" name="phone" placeholder ="Phone Number" value ={formvalue.phone} onChange={handleInput}  required></input>
 
                         <label htmlFor="email" className="text-shadow-lg text-white text-sm font-semibold ">Email</label>
-                        <input className ="p-2 w-80% border-[#EC8342] border-2 bg-indigo-200 rounded-xl" type="text" name="password" placeholder ="Email" required></input>
+                        <input className ="p-2 w-80% border-[#EC8342] border-2 bg-indigo-200 rounded-xl" type="text" name="email" placeholder ="Email" value ={formvalue.email} onChange={handleInput}  required></input>
+
+                        <label htmlFor="password" className="text-shadow-lg text-white text-sm font-semibold" >Password</label>
+                        <input className ="p-2 w-80% border-[#EC8342] border-2 bg-indigo-200 rounded-xl" type="text" name="password" placeholder ="######" value ={formvalue.password} onChange={handleInput} required></input>
 
                         <button type = "submit" className="m-10 border-2 border-[var(--primary)] p-2 rounded-lg text-white cursor-pointer hover:bg-linear-to-r via-[var(--primary)] from-[var(--secondary)] to-[var(--tertiary)] ">Register</button>
 
@@ -92,6 +83,6 @@ export default function Home() {
             
             
     )
-}
-
+        
+    }
 
