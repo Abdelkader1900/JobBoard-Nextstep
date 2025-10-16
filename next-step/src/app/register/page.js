@@ -25,7 +25,7 @@ export default function Home() {
             phone: formvalue.phone,
         };
     
-        const adresse = "http://127.0.0.1:5001/register/people";
+        const adresse = "http://127.0.0.1:5001/auth/register/people";
         const options = {method: "POST", body: JSON.stringify(formvalue),headers: { 'Content-Type': 'application/json'}};
 
         fetch(adresse, options)
@@ -33,7 +33,7 @@ export default function Home() {
             .then((data) => {
                 console.log("Success:", data);
                 alert("Inscription OK");
-                router.push('/login');
+                router.push('/');
         })
         .catch((error) => {
             console.error("Error:", error);
