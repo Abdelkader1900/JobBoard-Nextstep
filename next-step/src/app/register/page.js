@@ -34,7 +34,7 @@ export default function Home() {
             formdata_nw.append('firstname', formData.firstname);
             formdata_nw.append('phone', formData.phone);
 
-            const res = await fetch("http://localhost:3000/register/people", {
+            const res = await fetch("http://localhost:5001/register/people", {
                 method: "POST",
                 body: formdata_nw,
             });
@@ -48,7 +48,8 @@ export default function Home() {
         } catch (err) {
             setFormStatus({ loading: false, error: err.message, success: false });
 
-
+        }
+    };
 
     
     return(
@@ -93,4 +94,4 @@ export default function Home() {
     )
 }
 
-}
+
