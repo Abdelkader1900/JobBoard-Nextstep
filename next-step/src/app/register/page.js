@@ -16,8 +16,8 @@ export default function Home() {
                         <label htmlFor="LastName" className="text-shadow-lg text-white text-sm font-semibold ">LastName</label>
                         <input className ="p-2 w-80% border-[#EC8342] border-2 bg-indigo-200 rounded-xl" type="text" name="LastName" placeholder ="LastName"></input>
 
-                        <label htmlFor="pseudo" className="text-shadow-lg text-white text-sm font-semibold " required >Pseudo</label>
-                        <input className ="p-2 w-80% border-[#EC8342] border-2 bg-indigo-200 rounded-xl" type="text" name="pseudo" placeholder ="Pseudo"></input>
+                        <label htmlFor="phone" className="text-shadow-lg text-white text-sm font-semibold " required >Phone Number</label>
+                        <input className ="p-2 w-80% border-[#EC8342] border-2 bg-indigo-200 rounded-xl" type="tel" name="phone" placeholder ="Phone Number"></input>
 
                         <label htmlFor="password" className="text-shadow-lg text-white text-sm font-semibold" required>Password</label>
                         <input className ="p-2 w-80% border-[#EC8342] border-2 bg-indigo-200 rounded-xl" type="text" name="password" placeholder ="######"></input>
