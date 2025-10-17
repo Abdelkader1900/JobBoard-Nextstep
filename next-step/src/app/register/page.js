@@ -17,15 +17,15 @@ export default function Home() {
         e.preventDefault();
         console.log(formvalue);
 
-        const payload = {
-            email: formvalue.email,
-            password: formvalue.password,
-            first_name: formvalue.firstname,
-            last_name: formvalue.lastname,
-            phone: formvalue.phone,
-        };
-    
-        const adresse = "http://127.0.0.1:5001/register/people";
+        // const infos = {
+        //     email: formvalue.email,
+        //     password: formvalue.password,
+        //     firstname: formvalue.firstname,
+        //     lastname: formvalue.lastname,
+        //     phone: formvalue.phone,
+        // };
+        
+        const adresse = "http://127.0.0.1:5001/auth/register/people";
         const options = {method: "POST", body: JSON.stringify(formvalue),headers: { 'Content-Type': 'application/json'}};
 
         fetch(adresse, options)
@@ -59,10 +59,10 @@ export default function Home() {
                         <input className ="p-2 w-80% border-[#EC8342] border-2 bg-indigo-200 rounded-xl" type="tel" name="phone" placeholder ="Phone Number" value ={formvalue.phone} onChange={handleInput}  required></input>
 
                         <label htmlFor="email" className="text-shadow-lg text-white text-sm font-semibold ">Email</label>
-                        <input className ="p-2 w-80% border-[#EC8342] border-2 bg-indigo-200 rounded-xl" type="text" name="email" placeholder ="Email" value ={formvalue.email} onChange={handleInput}  required></input>
+                        <input className ="p-2 w-80% border-[#EC8342] border-2 bg-indigo-200 rounded-xl" type="email" name="email" placeholder ="Email" value ={formvalue.email} onChange={handleInput}  required></input>
 
                         <label htmlFor="password" className="text-shadow-lg text-white text-sm font-semibold" >Password</label>
-                        <input className ="p-2 w-80% border-[#EC8342] border-2 bg-indigo-200 rounded-xl" type="text" name="password" placeholder ="######" value ={formvalue.password} onChange={handleInput} required></input>
+                        <input className ="p-2 w-80% border-[#EC8342] border-2 bg-indigo-200 rounded-xl" type="password" name="password" placeholder ="######" value ={formvalue.password} onChange={handleInput} required></input>
 
                         <button type = "submit" className="m-10 border-2 border-[var(--primary)] p-2 rounded-lg text-white cursor-pointer hover:bg-linear-to-r via-[var(--primary)] from-[var(--secondary)] to-[var(--tertiary)] ">Register</button>
 

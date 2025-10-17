@@ -9,37 +9,35 @@ export default function ApplyForm({ ad, onClose }) {
     const [error, setError] = useState('');
     const [success, setSuccess] = useState('');
 
-    async function onSubmit(event) {
+    function onSubmit(event) {
         event.preventDefault();
         setError('');
         setSuccess('');
         setIsLoading(true);
 
-        try {
-            const formData = new FormData(event.currentTarget);
-            formData.append('ads_id', ad.id);
+        const formData = new FormData(event.currentTarget);
+        formData.append('ads_id', ad.id);
 
-            const response = await fetch('http://localhost:5001/candidatures', {
-                method: 'POST',
-                body: formData
-            });
-
-            const data = await response.json();
-
+        fetch('http://localhost:5001/candidatures', {
+            method: 'POST',
+            body: formData
+        })
+        .then(response => response.json().then(data => ({ response, data }))) //récupère la réponse et les données du serveur
+        .then(({ response, data }) => {
             if (!response.ok) {
                 throw new Error(data.error || 'Erreur lors de la soumission');
             }
-
             setSuccess('Candidature envoyée avec succès !');
             setTimeout(() => {
                 setIsLoading(false);
                 onClose();
             }, 2000);
-        } catch (err) {
+        })
+        .catch(err => {
             setIsLoading(false);
             setError(err.message || 'Une erreur est survenue');
             console.error(err);
-        }
+        });
     }
 
     return (
@@ -93,6 +91,7 @@ export default function ApplyForm({ ad, onClose }) {
                                 type="number"
                                 name="age"
                                 min={0}
+                                max={100}
                                 required
                                 className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-[var(--secondary)]"
                             />
