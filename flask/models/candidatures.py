@@ -12,8 +12,8 @@ class Candidatures(db.Model):
 
     id = db.Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
     person_id = db.Column(UUID(as_uuid=True), ForeignKey('people.id'), nullable=True)
-    ads_id = db.Column(UUID(as_uuid=True), ForeignKey('ads.id'))
-    date_applied = db.Column(DateTime, default=func.now())
+    ads_id = db.Column(UUID(as_uuid=True), ForeignKey('ads.id'), nullable=False)
+    date_applied = db.Column(DateTime, default=func.now(), nullable=False)
     message = db.Column(db.Text)
     cover_letter = db.Column(db.Text)
 

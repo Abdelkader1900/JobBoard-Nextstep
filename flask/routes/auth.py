@@ -29,10 +29,8 @@ def register_people():
         db.session.commit()
 
         token = jwt.encode({
-            "sub": str(user.id),
-            "email": user.email,
-            "first_name": user.first_name,
-            "last_name": user.last_name
+            "sub": str(user.id)
+
         }, current_app.config["SECRET_KEY"], algorithm="HS256")
         
         return jsonify({
@@ -60,14 +58,16 @@ def login_people():
         
         token = jwt.encode({
             "sub": str(user.id),
-            "email": user.email,
-            "first_name": user.first_name,
-            "last_name": user.last_name
         }, current_app.config["SECRET_KEY"], algorithm="HS256")
-        
-        return jsonify({"token": token, "user_id": str(user.id)}), 200
-        
+
+        return jsonify({
+            "message" : "Connexion réussie", 
+            "token": token, 
+            "user_id": str(user.id)
+        }), 200
+
     except Exception as e:
+        print(e)
         return jsonify({"error": str(e)}), 500
 
 @auth_bp.route("/register/companies", methods=["POST"])
@@ -108,9 +108,9 @@ def register_companies():
         }, current_app.config["SECRET_KEY"], algorithm="HS256")
         
         return jsonify({
-            "message": "Companies créé avec succès",
+            "message": "Entreprise créé avec succès",
             "token": token,
-            "user_id": str(companies.id)
+            "company_id": str(companies.id)
         }), 201
 
     except Exception as e:
@@ -136,7 +136,12 @@ def login_companies():
             "name": companies.name
         }, current_app.config["SECRET_KEY"], algorithm="HS256")
 
-        return jsonify({"token": token, "user_id": str(companies.id)}), 200
+        return jsonify({
+            "message" : "Connexion réussie", 
+            "token": token, 
+            "company_id": str(companies.id)
+        }), 200
         
     except Exception as e:
+        print(e)
         return jsonify({"error": str(e)}), 500

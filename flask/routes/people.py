@@ -127,38 +127,35 @@ def update_person_put(person_id):
         if not data:
             return jsonify({"error": "Données manquantes"}), 400
 
-        person.first_name = data.get('first_name', person.first_name)
-        person.last_name = data.get('last_name', person.last_name)
-        person.age = data.get('age', person.age)
-        person.phone = data.get('phone', person.phone)
-        person.location = data.get('location', person.location)
+        person.first_name = data['first_name']
+        person.last_name = data['last_name']
+        person.age = data['age']
+        person.phone = data['phone']
+        person.location = data['location']
 
-        if 'email' in data:
-            existing_person = People.query.filter_by(email=data['email']).first()
-            if existing_person and existing_person.id != person.id:
-                return jsonify({"error": "Email déjà utilisé"}), 400
-            person.email = data.get('email', person.email)
+        existing_person = People.query.filter_by(email=data['email']).first()
+        if existing_person and existing_person.id != person.id:
+            return jsonify({"error": "Email déjà utilisé"}), 400
+        person.email = data.get('email', person.email)
 
         if 'password' in data and data.get('password'):
             person.set_password(data['password'])
 
-        if 'profile_photo' in request.files and request.files['profile_photo'].filename:
-            if person.profile_photo:
-                delete_file(person.profile_photo)
-            person.profile_photo = upload_file(
-                request.files['profile_photo'],
-                People.PROFILE_PHOTO_FOLDER,
-                person.id
-            )
+        if person.profile_photo:
+            delete_file(person.profile_photo)
+        person.profile_photo = upload_file(
+            request.files['profile_photo'],
+            People.PROFILE_PHOTO_FOLDER,
+            person.id
+        )
 
-        if 'cv' in request.files and request.files['cv'].filename:
-            if person.cv:
-                delete_file(person.cv)
-            person.cv = upload_file(
-                request.files['cv'],
-                People.CV_FOLDER,
-                person.id
-            )
+        if person.cv:
+            delete_file(person.cv)
+        person.cv = upload_file(
+            request.files['cv'],
+            People.CV_FOLDER,
+            person.id
+        )
 
         db.session.add(person)
         db.session.commit()

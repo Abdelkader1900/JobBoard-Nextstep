@@ -63,8 +63,10 @@ def add_candidature():
                 id=uuid.uuid4(),  
                 person_id=person.id,
                 ads_id=ad.id,
-                message=data.get('message')
+                message=data.get('message'),
+                email=person.email
             )
+            
         else:
             if not data.get('email'):
                 return jsonify({"error": "L'email est requis pour les candidatures anonymes"}), 400
@@ -190,25 +192,15 @@ def update_candidature_put(candidature_id):
             return jsonify({"error": "Données manquantes"}), 400
 
         if candidature.person_id:
-            candidature.message = data.get("message", candidature.message)
-            if 'cover_letter' in request.files and request.files['cover_letter'].filename:
-                if candidature.cover_letter:
-                    delete_file(candidature.cover_letter)
-                candidature.cover_letter = upload_file(
-                    request.files['cover_letter'],
-                    Candidatures.LETTRE_DE_MOTIVATION_FOLDER,
-                    candidature.id
+            candidature.message = data["message"]
+            candidature.email = data["email"]
+            if candidature.cover_letter:
+                delete_file(candidature.cover_letter)
+            candidature.cover_letter = upload_file(
+                request.files['cover_letter'],
+                Candidatures.LETTRE_DE_MOTIVATION_FOLDER,
+                candidature.id
                 )
-        else:
-            candidature.message = data.get("message", candidature.message)
-            candidature.first_name = data.get('first_name', candidature.first_name)
-            candidature.last_name = data.get('last_name', candidature.last_name)
-            candidature.age = data.get('age', candidature.age)
-            candidature.email = data.get('email', candidature.email)
-            candidature.phone = data.get('phone', candidature.phone)
-            candidature.location = data.get('location', candidature.location)
-            candidature.message = data.get('message', candidature.message)
-
             if 'cv' in request.files and request.files['cv'].filename:
                 if candidature.cv:
                     delete_file(candidature.cv)
@@ -218,14 +210,29 @@ def update_candidature_put(candidature_id):
                     candidature.id
                 )
 
-            if 'cover_letter' in request.files and request.files['cover_letter'].filename:
-                if candidature.cover_letter:
-                    delete_file(candidature.cover_letter)
-                candidature.cover_letter = upload_file(
-                    request.files['cover_letter'],
-                    Candidatures.LETTRE_DE_MOTIVATION_FOLDER,
-                    candidature.id
-                )
+        else:
+            candidature.message = data["message"]
+            candidature.first_name = data["first_name"]
+            candidature.last_name = data["last_name"]
+            candidature.age = data["age"]
+            candidature.email = data["email"]
+            candidature.phone = data["phone"]
+            candidature.location = data["location"]
+
+            if candidature.cv:
+                delete_file(candidature.cv)
+            candidature.cv = upload_file(
+                request.files['cv'],
+                Candidatures.CV_FOLDER,
+                candidature.id
+            )
+            if candidature.cover_letter:
+                delete_file(candidature.cover_letter)
+            candidature.cover_letter = upload_file(
+                request.files['cover_letter'],
+                Candidatures.LETTRE_DE_MOTIVATION_FOLDER,
+                candidature.id
+            )
 
         db.session.add(candidature)
         db.session.commit()
