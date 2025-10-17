@@ -14,8 +14,11 @@ def register_people():
         data = request.json
         if not data:
             return jsonify({"error": "Données manquantes"}), 400
-
-        if People.query.filter_by(email=data.get('email')).first():
+        
+        if People.query.filter_by(phone=data['phone']).first():
+            return jsonify({"error": "Numéro de téléphone déjà utilisé"}), 400
+        
+        if People.query.filter_by(email=data['email']).first():
             return jsonify({"error": "Utilisateur déjà existant"}), 400
         
         user = People()
@@ -79,6 +82,9 @@ def register_companies():
 
         if Companies.query.filter_by(email=data.get('email')).first():
             return jsonify({"error": "Utilisateur déjà existant"}), 400
+
+        if Companies.query.filter_by(name=data.get('name')).first():
+            return jsonify({"error": "Nom d'entreprise déjà utilisé"}), 400
 
         companies = Companies()
         companies.name = data.get('name')

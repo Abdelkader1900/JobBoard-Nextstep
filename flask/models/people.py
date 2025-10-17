@@ -16,7 +16,7 @@ class People(db.Model):
     age = db.Column(db.Integer)
     email = db.Column(db.String(100), unique=True, nullable=False)
     password_hash = db.Column(db.String(128), nullable=False)
-    phone = db.Column(db.String(20))
+    phone = db.Column(db.String(20), unique=True)
     location = db.Column(db.String(100))
     cv = db.Column(db.String(255)) 
     is_admin = db.Column(db.Boolean, default=False, nullable=False)

@@ -36,12 +36,17 @@ def add_company():
         if not data:
             return jsonify({"error": "Données manquantes"}), 400
 
-        if not data.get('email'):
+        if not data['email']:
             return jsonify({"error": "L'email est requis"}), 400
 
-        existing_company = Companies.query.filter(Companies.email.ilike(data['email'])).first()
-        if existing_company:
+        if not data['name']:
+            return jsonify({"error": "Le nom est requis"}), 400
+
+        if Companies.query.filter(Companies.email.ilike(data['email'])).first():
             return jsonify({"error": "L'email existe déjà"}), 400
+
+        if Companies.query.filter(Companies.name.ilike(data['name'])).first():
+            return jsonify({"error": "Nom d'entreprise déjà utilisé"}), 400
 
         company = Companies(
             name=data.get('name'),

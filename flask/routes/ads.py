@@ -52,13 +52,13 @@ def add_ad():
 
         ad = Ads(
             company_id=company.id,
-            title=data.get('title'),
-            description=data.get('description'),
-            location=data.get('location'),
-            contract_type=data.get('contract_type'),
-            salary=data.get('salary'),
-            duration=data.get('duration'),
-            required_degree=data.get('required_degree'),
+            title=data['title'],
+            description=data['description'],
+            location=data['location'],
+            contract_type=data['contract_type'],
+            salary=data['salary'],
+            duration=data['duration'],
+            required_degree=data['required_degree'],
             category_id=category.id
         )
 
@@ -137,19 +137,18 @@ def update_ad_put(ad_id):
         if not data:
             return jsonify({"error": "Données manquantes"}), 400
 
-        ad.title = data.get('title', ad.title)
-        ad.description = data.get('description', ad.description)
-        ad.location = data.get('location', ad.location)
-        ad.contract_type = data.get('contract_type', ad.contract_type)
-        ad.salary = data.get('salary', ad.salary)
-        ad.duration = data.get('duration', ad.duration)
-        ad.required_degree = data.get('required_degree', ad.required_degree)
+        ad.title = data["title"]
+        ad.description = data["description"]
+        ad.location = data["location"]
+        ad.contract_type = data["contract_type"]
+        ad.salary = data["salary"]
+        ad.duration = data["duration"]
+        ad.required_degree = data["required_degree"]
 
-        if 'company_id' in data:
-            company = Companies.query.get(data['company_id'])
-            if not company:
-                return jsonify({"error": "Société non trouvée"}), 404
-            ad.company_id = data.get('company_id', ad.company_id)
+        company = Companies.query.get(data['company_id'])
+        if not company:
+            return jsonify({"error": "Société non trouvée"}), 404
+        ad.company_id = data['company_id']
 
         if 'category_id' in data:
             category = Category.query.get(data['category_id'])
