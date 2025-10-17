@@ -5,6 +5,7 @@ from models.people import People
 from models.candidatures import Candidatures
 from models.ads import Ads
 from services.minio_service import delete_file, upload_file
+from flask_jwt_extended import jwt_required, get_jwt
 
 candidatures_bp = Blueprint('candidatures', __name__)
 
@@ -113,11 +114,16 @@ def add_candidature():
         return jsonify({"error": "Échec de l'ajout de la candidature", "details": str(e)}), 500
 
 @candidatures_bp.route('/candidatures/<uuid:candidature_id>', methods=['DELETE'])
+@jwt_required()
 def delete_candidature(candidature_id):
     try:
         candidature = Candidatures.query.get(candidature_id)
         if not candidature:
             return jsonify({"error": "Candidature non trouvée"}), 404
+
+        token_claims = get_jwt()
+        if token_claims["type"] != "entreprise" or token_claims["is_admin"] == False:
+            return jsonify({"error": "Accès refusé"}), 403
 
         if candidature.cv:
             delete_file(candidature.cv)
@@ -135,11 +141,16 @@ def delete_candidature(candidature_id):
         return jsonify({"error": "Échec de la suppression de la candidature", "details": str(e)}), 500
     
 @candidatures_bp.route('/candidatures/<uuid:candidature_id>', methods=['PATCH'])
+@jwt_required()
 def update_candidature(candidature_id):
     try:
         candidature = Candidatures.query.get(candidature_id)
         if not candidature:
             return jsonify({"error": "Candidature non trouvée"}), 404
+
+        token_claims = get_jwt()
+        if token_claims["type"] != "people" or token_claims["is_admin"] == False:
+            return jsonify({"error": "Accès refusé"}), 403
 
         data = request.form.to_dict()
         if not data:
@@ -181,6 +192,7 @@ def update_candidature(candidature_id):
         return jsonify({"error": "Échec de la mise à jour de la candidature", "details": str(e)}), 500
     
 @candidatures_bp.route('/candidatures/<uuid:candidature_id>', methods=['PUT'])
+@jwt_required()
 def update_candidature_put(candidature_id):
     try:
         candidature = Candidatures.query.get(candidature_id)
@@ -190,6 +202,10 @@ def update_candidature_put(candidature_id):
         data = request.form.to_dict()
         if not data:
             return jsonify({"error": "Données manquantes"}), 400
+        
+        token_claims = get_jwt()
+        if token_claims["type"] != "people" or token_claims["is_admin"] == False:
+            return jsonify({"error": "Accès refusé"}), 403
 
         if candidature.person_id:
             candidature.message = data["message"]
@@ -245,11 +261,16 @@ def update_candidature_put(candidature_id):
         return jsonify({"error": "Échec de la mise à jour de la candidature", "details": str(e)}), 500
 
 @candidatures_bp.route('/ads/<uuid:ad_id>/candidatures', methods=['GET'])
+@jwt_required()
 def get_candidatures_for_ad(ad_id):
     try:
         ad = Ads.query.get(ad_id)
         if not ad:
             return jsonify({"error": "Annonce non trouvée"}), 404
+
+        token_claims = get_jwt()
+        if token_claims["type"] != "entreprise" or token_claims["is_admin"] == False:
+            return jsonify({"error": "Accès refusé"}), 403
 
         candidatures = Candidatures.query.filter_by(ads_id=ad.id).all()
         candidature_data = []
@@ -261,27 +282,14 @@ def get_candidatures_for_ad(ad_id):
         print(e)
         return jsonify({"error": "Échec de la récupération des candidatures", "details": str(e)}), 500
     
-@candidatures_bp.route('/people/<uuid:person_id>/candidatures', methods=['GET'])
-def get_candidatures_for_person(person_id):
-    try:
-        person = People.query.get(person_id)
-        if not person:
-            return jsonify({"error": "Personne non trouvée"}), 404
-
-        candidatures = Candidatures.query.filter_by(person_id=person.id).all()
-        candidature_data = []
-        for candidature in candidatures:
-            candidature_data.append(return_candidature(candidature))
-        return jsonify({"candidatures": candidature_data}), 200
-
-
-    except Exception as e:
-        print(e)
-        return jsonify({"error": "Échec de la récupération des candidatures", "details": str(e)}), 500
-    
 @candidatures_bp.route('/candidatures', methods=['GET'])
+@jwt_required()
 def get_all_candidatures():
     try:
+        token_claims = get_jwt()
+        if token_claims["is_admin"] == False:
+            return jsonify({"error": "Accès refusé"}), 403
+
         candidatures = Candidatures.query.all()
         candidature_data = []
         for candidature in candidatures:
@@ -293,8 +301,13 @@ def get_all_candidatures():
         return jsonify({"error": "Échec de la récupération des candidatures", "details": str(e)}), 500
     
 @candidatures_bp.route('/candidatures/email/<string:email>', methods=['GET'])
+@jwt_required()
 def get_candidature_by_email(email):
     try:
+        token_claims = get_jwt()
+        if token_claims["type"] != "people" or token_claims["is_admin"] == False:
+            return jsonify({"error": "Accès refusé"}), 403
+
         candidatures_with_person_id = db.session.query(Candidatures).join(People, Candidatures.person_id == People.id).filter(People.email == email).all()
         
         candidatures_without_person_id = Candidatures.query.filter(

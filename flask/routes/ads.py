@@ -3,6 +3,7 @@ from models import db
 from models.ads import Ads
 from models.companies import Companies
 from models.category import Category
+from flask_jwt_extended import jwt_required, get_jwt
 
 ads_bp = Blueprint('ads', __name__)
 
@@ -36,12 +37,12 @@ def get_ad(ad_id):
         return jsonify({"error": "Échec de la récupération de l'annonce", "details": str(e)}), 500
 
 @ads_bp.route('/ads', methods=['POST'])
+@jwt_required()
 def add_ad():
     try:
         data = request.json
         if not data:
             return jsonify({"error": "Données manquantes"}), 400
-
         company = Companies.query.get(data['company_id'])
         if not company:
             return jsonify({"error": "Société non trouvée"}), 404
@@ -49,6 +50,10 @@ def add_ad():
         category = Category.query.get(data['category_id'])
         if not category:
             return jsonify({"error": "Catégorie non trouvée"}), 404
+
+        token_claims = get_jwt()
+        if token_claims["type"] != "entreprise" or token_claims["is_admin"] == False:
+            return jsonify({"error": "Accès refusé"}), 403
 
         ad = Ads(
             company_id=company.id,
@@ -73,11 +78,15 @@ def add_ad():
         return jsonify({"error": "Échec de l'ajout de l'annonce", "details": str(e)}), 500
 
 @ads_bp.route('/ads/<uuid:ad_id>', methods=['DELETE'])
+@jwt_required()
 def delete_ad(ad_id):
     try:
         ad = Ads.query.get(ad_id)
         if not ad:
             return jsonify({"error": "Ad non trouvé"}), 404
+        token_claims = get_jwt()
+        if token_claims["type"] != "entreprise" or token_claims["is_admin"] == False:
+            return jsonify({"error": "Accès refusé"}), 403
 
         db.session.delete(ad)
         db.session.commit()
@@ -90,6 +99,7 @@ def delete_ad(ad_id):
         return jsonify({"error": "Échec de la suppression de l'annonce", "details": str(e)}), 500
 
 @ads_bp.route('/ads/<uuid:ad_id>', methods=['PATCH'])
+@jwt_required()
 def update_ad(ad_id):
     try:
         ad = Ads.query.get(ad_id)
@@ -99,6 +109,10 @@ def update_ad(ad_id):
         data = request.json
         if not data:
             return jsonify({"error": "Données manquantes"}), 400
+
+        token_claims = get_jwt()
+        if token_claims["type"] != "entreprise" or token_claims["is_admin"] == False:
+            return jsonify({"error": "Accès refusé"}), 403
 
         for key in ['title', 'description', 'location', 'contract_type', 'salary', 'duration', 'required_degree']:
             if key in data and data[key]:
@@ -127,6 +141,7 @@ def update_ad(ad_id):
         return jsonify({"error": "Echec de la mise à jour de l'annonce", "details": str(e)}), 500
 
 @ads_bp.route('/ads/<uuid:ad_id>', methods=['PUT'])
+@jwt_required()
 def update_ad_put(ad_id):
     try:
         ad = Ads.query.get(ad_id)
@@ -136,6 +151,10 @@ def update_ad_put(ad_id):
         data = request.json
         if not data:
             return jsonify({"error": "Données manquantes"}), 400
+
+        token_claims = get_jwt()
+        if token_claims["type"] != "entreprise" or token_claims["is_admin"] == False:
+            return jsonify({"error": "Accès refusé"}), 403
 
         ad.title = data["title"]
         ad.description = data["description"]

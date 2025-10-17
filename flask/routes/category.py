@@ -1,6 +1,7 @@
 from flask import Blueprint, jsonify, request
 from models import db
 from models.category import Category
+from flask_jwt_extended import jwt_required, get_jwt
 
 category_bp = Blueprint('category', __name__)
 
@@ -24,14 +25,16 @@ def get_category(category_id):
         return jsonify({"error": "Échec de la récupération de la catégorie", "details": str(e)}), 500
 
 @category_bp.route('/categories', methods=['POST'])
+@jwt_required()
 def add_category():
     try:
         data = request.json
         if not data:
             return jsonify({"error": "Données manquantes"}), 400
 
-        if not data.get('name'):
-            return jsonify({"error": "Le nom est requis"}), 400
+        token_claims = get_jwt()
+        if token_claims["is_admin"] == False:
+            return jsonify({"error": "Accès refusé"}), 403
 
         existing_category = Category.query.filter(Category.name.ilike(data['name'])).first()
         if existing_category:
@@ -52,11 +55,16 @@ def add_category():
         return jsonify({"error": "Échec de l'ajout de la catégorie", "details": str(e)}), 500
 
 @category_bp.route('/categories/<uuid:category_id>', methods=['DELETE'])
+@jwt_required()
 def delete_category(category_id):
     try:
         category = Category.query.get(category_id)
         if not category:
             return jsonify({"error": "Catégorie non trouvée"}), 404
+
+        token_claims = get_jwt()
+        if token_claims["is_admin"] == False:
+            return jsonify({"error": "Accès refusé"}), 403
 
         db.session.delete(category)
         db.session.commit()
@@ -69,6 +77,7 @@ def delete_category(category_id):
         return jsonify({"error": "Échec de la suppression de la catégorie", "details": str(e)}), 500
 
 @category_bp.route('/categories/<uuid:category_id>', methods=['PUT', 'PATCH'])
+@jwt_required()
 def update_category(category_id):
     try:
         category = Category.query.get(category_id)
@@ -78,6 +87,10 @@ def update_category(category_id):
         data = request.json
         if not data:
             return jsonify({"error": "Données manquantes"}), 400
+
+        token_claims = get_jwt()
+        if token_claims["is_admin"] == False:
+            return jsonify({"error": "Accès refusé"}), 403
 
         if 'name' in data and data['name']:
             existing_category = Category.query.filter(Category.name.ilike(data['name'])).first()
