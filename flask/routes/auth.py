@@ -32,8 +32,10 @@ def register_people():
         db.session.commit()
 
         token = jwt.encode({
-            "sub": str(user.id)
-
+            "sub": str(user.id),
+            "email": user.email,
+            "first_name": user.first_name,
+            "last_name": user.last_name
         }, current_app.config["SECRET_KEY"], algorithm="HS256")
         
         return jsonify({
@@ -61,6 +63,9 @@ def login_people():
         
         token = jwt.encode({
             "sub": str(user.id),
+            "email": user.email,
+            "first_name": user.first_name,
+            "last_name": user.last_name
         }, current_app.config["SECRET_KEY"], algorithm="HS256")
 
         return jsonify({

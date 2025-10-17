@@ -148,13 +148,12 @@ def update_ad_put(ad_id):
         company = Companies.query.get(data['company_id'])
         if not company:
             return jsonify({"error": "Société non trouvée"}), 404
-        ad.company_id = data['company_id']
+        ad.company_id = company.id
 
-        if 'category_id' in data:
-            category = Category.query.get(data['category_id'])
-            if not category:
-                return jsonify({"error": "Catégorie non trouvée"}), 404
-            ad.category_id = data.get('category_id', ad.category_id)
+        category = Category.query.get(data['category_id'])
+        if not category:
+            return jsonify({"error": "Catégorie non trouvée"}), 404
+        ad.category_id = category.id
 
         db.session.add(ad)
         db.session.commit()
