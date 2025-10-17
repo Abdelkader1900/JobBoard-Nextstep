@@ -9,11 +9,11 @@ class Companies(db.Model):
     
     id = db.Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
     name = db.Column(db.String(100), nullable=False, unique=True)
-    logo = db.Column(db.String(255))  
+    logo = db.Column(db.String(255), nullable=False)  
     email = db.Column(db.String(100), unique=True, nullable=False)
-    website_link = db.Column(db.String(255))
-    company_size = db.Column(db.String(50)) 
-    description = db.Column(db.Text)
+    website_link = db.Column(db.String(255), nullable=False)
+    company_size = db.Column(db.String(50), nullable=False) 
+    description = db.Column(db.Text, nullable=False)
     password_hash = db.Column(db.String(128), nullable=True)
 
     def set_password(self, password):

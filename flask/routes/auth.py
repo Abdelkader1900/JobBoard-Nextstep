@@ -92,25 +92,21 @@ def register_companies():
             return jsonify({"error": "Nom d'entreprise déjà utilisé"}), 400
 
         companies = Companies()
-        companies.name = data.get('name')
-        companies.email = data.get('email')
-        companies.website_link = data.get('website_link')
-        companies.company_size = data.get('company_size')
-        companies.description = data.get('description')
-        companies.set_password(data.get('password'))
+        companies.name = data['name']
+        companies.email = data['email']
+        companies.website_link = data['website_link']
+        companies.company_size = data['company_size']
+        companies.description = data['description']
+        companies.set_password(data['password'])
+        
+        companies.logo = upload_file(
+            request.files['logo'],
+            Companies.MINIO_LOGO_FOLDER,
+            companies.id
+        )
 
         db.session.add(companies)
         db.session.commit()
-        
-        if 'logo' in request.files and request.files['logo'].filename:
-            companies.logo = upload_file(
-                request.files['logo'],
-                Companies.MINIO_LOGO_FOLDER,
-                companies.id
-            )
-
-        if ('logo' in request.files and request.files['logo'].filename):
-            db.session.commit()
         
         token = jwt.encode({
             "sub_companies": str(companies.id),
