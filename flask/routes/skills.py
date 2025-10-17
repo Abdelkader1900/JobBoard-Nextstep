@@ -1,4 +1,5 @@
 from flask import Blueprint, jsonify, request
+from routes.people import return_person
 from models import db
 from models.people import People
 from models.skills import Skills
@@ -172,7 +173,7 @@ def get_skills_for_person(person_id):
 
 @skills_bp.route('/skills/<string:name>', methods=['GET'])
 @jwt_required()
-def get_all_skills_by_name(name):
+def get_all_person_with_skills_name(name):
     try:
 
         token_claims = get_jwt()
@@ -182,9 +183,15 @@ def get_all_skills_by_name(name):
         skills = Skills.query.filter(Skills.name.ilike(f"%{name}%")).all()
         skills_data = []
         for skill in skills:
-            skills_data.append(return_skill(skill))
+            person = People.query.get(skill.person_id)
+            if person:
+                skills_data.append({
+                    "skill": return_skill(skill),
+                    "person": return_person(person)
+                })
         return jsonify({"skills": skills_data}), 200
 
     except Exception as e:
         print(e)
         return jsonify({"error": "Échec de la récupération de la compétences", "details": str(e)}), 500
+    
