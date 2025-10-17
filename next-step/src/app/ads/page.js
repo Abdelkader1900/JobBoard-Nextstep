@@ -52,7 +52,7 @@ export default function AdsPage() {
     return (
         <>
             <div className={`bg-[url('/ads-bg.jpg')] bg-cover bg-fixed bg-center bg-opacity-10 py-6 w-full min-h-screen transition-all duration-300`}>
-                <div className="px-8 md:px-12 mb-8">
+                <div className="px-8 mb-8">
                     {!isLoading && <Filters ads={allAds} onFiltersApply={handleFiltersApply} />}
                 </div>
 
@@ -78,7 +78,7 @@ export default function AdsPage() {
                     )}
                 </div>
 
-                <div className="px-8 md:px-12">
+                <div className="px-8">
                     {selectedAd && <AdDetails ad={selectedAd} />}
                 </div>
             </div>

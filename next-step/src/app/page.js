@@ -57,7 +57,7 @@ export default function Home() {
                     </div>
                 </div>
 
-                <div className="px-8 md:px-12">
+                <div className="px-8">
                     {selectedAd && <AdDetails ad={selectedAd} />}
                 </div>
             </div>
