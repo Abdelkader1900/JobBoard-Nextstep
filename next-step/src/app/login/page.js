@@ -29,7 +29,7 @@ export default function Home() {
     });
 };
 
-        }
+        
 
     return(
         <div className ="flex justify-center items-center bg-[url('/bg-login.jpg')] bg-cover bg-fixed bg-center bg-opacity-10 py-6 w-full h-[calc(100vh-64px)]">
@@ -59,3 +59,4 @@ export default function Home() {
         </div>
         
     )
+}
