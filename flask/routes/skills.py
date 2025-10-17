@@ -2,6 +2,7 @@ from flask import Blueprint, jsonify, request
 from models import db
 from models.people import People
 from models.skills import Skills
+from flask_jwt_extended import jwt_required, get_jwt
 
 skills_bp = Blueprint('skills', __name__)
 
@@ -13,6 +14,7 @@ def return_skill(skill):
     }
 
 @skills_bp.route('/skills', methods=['POST'])
+@jwt_required()
 def add_skill():
     try:
         data = request.json
@@ -29,7 +31,7 @@ def add_skill():
 
         skill = Skills(
             person_id=person.id,
-            name=data.get('name')
+            name=data['name']
         )
 
         db.session.add(skill)
@@ -56,6 +58,7 @@ def get_skill(skill_id):
         return jsonify({"error": "Échec de la récupération de la compétence", "details": str(e)}), 500
     
 @skills_bp.route('/skills/<uuid:skill_id>', methods=['DELETE'])
+@jwt_required()
 def delete_skill(skill_id):
     try:
         skill = Skills.query.get(skill_id)
@@ -73,8 +76,10 @@ def delete_skill(skill_id):
         return jsonify({"error": "Échec de la suppression de la compétence", "details": str(e)}), 500
 
 @skills_bp.route('/skills/<uuid:skill_id>', methods=['PATCH'])
+@jwt_required()
 def update_skill(skill_id):
     try:
+
         skill = Skills.query.get(skill_id)
         if not skill:
             return jsonify({"error": "Compétence non trouvée"}), 404
@@ -106,6 +111,7 @@ def update_skill(skill_id):
         return jsonify({"error": "Échec de la mise à jour de la compétence", "details": str(e)}), 500
 
 @skills_bp.route('/skills/<uuid:skill_id>', methods=['PUT'])
+@jwt_required()
 def update_skill_put(skill_id):
     try:
         skill = Skills.query.get(skill_id)
@@ -116,13 +122,12 @@ def update_skill_put(skill_id):
         if not data:
             return jsonify({"error": "Données manquantes"}), 400
 
-        skill.name = data.get('name', skill.name)
+        skill.name = data['name']
 
-        if 'person_id' in data:
-            person = People.query.get(data['person_id'])
-            if not person:
-                return jsonify({"error": "Personne non trouvée"}), 404
-            skill.person_id = data.get('person_id', skill.person_id)
+        person = People.query.get(data['person_id'])
+        if not person:
+            return jsonify({"error": "Personne non trouvée"}), 404
+        skill.person_id = data['person_id']
 
         db.session.add(skill)
         db.session.commit()
@@ -148,6 +153,7 @@ def get_all_skills():
         return jsonify({"error": "Échec de la récupération de la compétences", "details": str(e)}), 500
 
 @skills_bp.route('/people/<uuid:person_id>/skills', methods=['GET'])
+@jwt_required()
 def get_skills_for_person(person_id):
     try:
         person = People.query.get(person_id)
@@ -165,8 +171,14 @@ def get_skills_for_person(person_id):
         return jsonify({"error": "Échec de la récupération de la compétences", "details": str(e)}), 500
 
 @skills_bp.route('/skills/<string:name>', methods=['GET'])
+@jwt_required()
 def get_all_skills_by_name(name):
     try:
+
+        token_claims = get_jwt()
+        if token_claims["type"] != "entreprise" or token_claims["is_admin"] == False:
+            return jsonify({"error": "Accès refusé"}), 403
+
         skills = Skills.query.filter(Skills.name.ilike(f"%{name}%")).all()
         skills_data = []
         for skill in skills:

@@ -149,11 +149,10 @@ def update_education_put(education_id):
         education.formation_type = data['formation_type']
         education.description = data['description']
 
-        if 'person_id' in data:
-            person = People.query.get(data['person_id'])
-            if not person:
-                return jsonify({"error": "Personne non trouvée"}), 404
-            education.person_id = data['person_id']
+        person = People.query.get(data['person_id'])
+        if not person:
+            return jsonify({"error": "Personne non trouvée"}), 404
+        education.person_id = data['person_id']
 
         db.session.add(education)
         db.session.commit()

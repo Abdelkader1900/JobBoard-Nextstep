@@ -2,6 +2,7 @@ from flask import Blueprint, jsonify, request, url_for
 from models import db
 from models.people import People
 from services.minio_service import delete_file, upload_file
+from flask_jwt_extended import jwt_required, get_jwt
 
 people_bp = Blueprint('people', __name__)
 
@@ -43,8 +44,14 @@ def get_person(person_id):
 
 
 @people_bp.route('/people/<uuid:person_id>', methods=['DELETE'])
+@jwt_required()
 def delete_person(person_id):
     try:
+
+        token_claims = get_jwt()
+        if token_claims["type"] != "people" or token_claims["is_admin"] == False:
+            return jsonify({"error": "Accès refusé"}), 403
+
         person = People.query.get(person_id)
         if not person:
             return jsonify({"error": "Utilisateur non trouvé"}), 404
@@ -65,8 +72,14 @@ def delete_person(person_id):
         return jsonify({"error": "Échec de la suppression de l'utilisateur", "details": str(e)}), 500
 
 @people_bp.route('/people/<uuid:person_id>', methods=['PATCH'])
+@jwt_required()
 def update_person(person_id):
     try:
+
+        token_claims = get_jwt()
+        if token_claims["type"] != "people" or token_claims["is_admin"] == False:
+            return jsonify({"error": "Accès refusé"}), 403
+
         person = People.query.get(person_id)
         if not person:
             return jsonify({"error": "Utilisateur non trouvé"}), 404
@@ -117,8 +130,14 @@ def update_person(person_id):
         return jsonify({"error": "Échec de la mise à jour de l'utilisateur", "details": str(e)}), 500
 
 @people_bp.route('/people/<uuid:person_id>', methods=['PUT'])
+@jwt_required()
 def update_person_put(person_id):
     try:
+
+        token_claims = get_jwt()
+        if token_claims["type"] != "people" or token_claims["is_admin"] == False:
+            return jsonify({"error": "Accès refusé"}), 403
+
         person = People.query.get(person_id)
         if not person:
             return jsonify({"error": "Utilisateur non trouvé"}), 404
@@ -168,8 +187,14 @@ def update_person_put(person_id):
         return jsonify({"error": "Échec de la mise à jour de l'utilisateur", "details": str(e)}), 500
 
 @people_bp.route('/people', methods=['GET'])
+@jwt_required()
 def get_all_people():
     try:
+
+        token_claims = get_jwt()
+        if token_claims["is_admin"] == False:
+            return jsonify({"error": "Accès refusé"}), 403
+
         people = People.query.all()
         people_data = []
         for person in people:
@@ -182,8 +207,14 @@ def get_all_people():
 
 
 @people_bp.route('/people/admin/<uuid:person_id>', methods=['PATCH'])
+@jwt_required()
 def toggle_admin(person_id):
     try:
+
+        token_claims = get_jwt()
+        if token_claims["is_admin"] == False:
+            return jsonify({"error": "Accès refusé"}), 403
+
         person = People.query.get(person_id)
         if not person:
             return jsonify({"error": "Utilisateur non trouvé"}), 404

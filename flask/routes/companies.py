@@ -173,20 +173,18 @@ def update_company_put(company_id):
         company.company_size = data['company_size']
         company.description = data['description']
 
-        if 'email' in data:
-            existing_company = Companies.query.filter(Companies.email.ilike(data['email'])).first()
-            if existing_company and existing_company.id != company.id:
-                return jsonify({"error": "L'email est déjà utilisé"}), 400
-            company.email = data['email']
+        existing_company = Companies.query.filter(Companies.email.ilike(data['email'])).first()
+        if existing_company and existing_company.id != company.id:
+            return jsonify({"error": "L'email est déjà utilisé"}), 400
+        company.email = data['email']
 
-        if 'logo' in request.files and request.files['logo'].filename:
-            if company.logo:
-                delete_file(company.logo)
-            company.logo = upload_file(
-                request.files['logo'],
-                Companies.MINIO_LOGO_FOLDER,
-                company.id
-            )
+        if company.logo:
+            delete_file(company.logo)
+        company.logo = upload_file(
+            request.files['logo'],
+            Companies.MINIO_LOGO_FOLDER,
+            company.id
+        )
 
         db.session.add(company)
         db.session.commit()
