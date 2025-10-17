@@ -2,6 +2,7 @@ from flask import Blueprint, jsonify, request
 from models import db
 from models.companies import Companies
 from services.minio_service import delete_file, upload_file
+from flask_jwt_extended import jwt_required, get_jwt
 
 companies_bp = Blueprint('companies', __name__)
 
@@ -30,11 +31,16 @@ def get_company(company_id):
         return jsonify({"error": "Échec de la récupération de l'entreprise", "details": str(e)}), 500
 
 @companies_bp.route('/companies', methods=['POST'])
+@jwt_required()
 def add_company():
     try:
         data = request.form.to_dict()
         if not data:
             return jsonify({"error": "Données manquantes"}), 400
+
+        token_claims = get_jwt()
+        if token_claims["is_admin"] == False:
+            return jsonify({"error": "Accès refusé"}), 403
 
         if not data['email']:
             return jsonify({"error": "L'email est requis"}), 400
@@ -49,11 +55,11 @@ def add_company():
             return jsonify({"error": "Nom d'entreprise déjà utilisé"}), 400
 
         company = Companies(
-            name=data.get('name'),
+            name=data['name'],
             email=data['email'],
-            website_link=data.get('website_link'),
-            company_size=data.get('company_size'),
-            description=data.get('description')
+            website_link=data['website_link'],
+            company_size=data['company_size'],
+            description=data['description']
         )
 
         if 'logo' in request.files and request.files['logo'].filename:
@@ -74,8 +80,14 @@ def add_company():
         return jsonify({"error": "Échec de l'ajout de l'entreprise", "details": str(e)}), 500
 
 @companies_bp.route('/companies/<uuid:company_id>', methods=['DELETE'])
+@jwt_required()
 def delete_company(company_id):
     try:
+
+        token_claims = get_jwt()
+        if token_claims["type"] != "entreprise" or token_claims["is_admin"] == False:
+            return jsonify({"error": "Accès refusé"}), 403
+
         company = Companies.query.get(company_id)
         if not company:
             return jsonify({"error": "Entreprise non trouvée"}), 404
@@ -94,8 +106,14 @@ def delete_company(company_id):
         return jsonify({"error": "Échec de la suppression de l'entreprise", "details": str(e)}), 500
 
 @companies_bp.route('/companies/<uuid:company_id>', methods=['PATCH'])
+@jwt_required()
 def update_company(company_id):
     try:
+
+        token_claims = get_jwt()
+        if token_claims["type"] != "entreprise" or token_claims["is_admin"] == False:
+            return jsonify({"error": "Accès refusé"}), 403
+
         company = Companies.query.get(company_id)
         if not company:
             return jsonify({"error": "Entreprise non trouvée"}), 404
@@ -108,7 +126,7 @@ def update_company(company_id):
             if key in data and data[key]:
                 setattr(company, key, data[key])
 
-        if 'email' in data and data.get('email'):
+        if 'email' in data and data['email']:
             existing_company = Companies.query.filter(Companies.email.ilike(data['email'])).first()
             if existing_company and existing_company.id != company.id:
                 return jsonify({"error": "L'email est déjà utilisé"}), 400
@@ -134,8 +152,14 @@ def update_company(company_id):
         return jsonify({"error": "Échec de la mise à jour de l'entreprise", "details": str(e)}), 500
 
 @companies_bp.route('/companies/<uuid:company_id>', methods=['PUT'])
+@jwt_required()
 def update_company_put(company_id):
     try:
+
+        token_claims = get_jwt()
+        if token_claims["type"] != "entreprise" or token_claims["is_admin"] == False:
+            return jsonify({"error": "Accès refusé"}), 403
+
         company = Companies.query.get(company_id)
         if not company:
             return jsonify({"error": "Entreprise non trouvée"}), 404
@@ -144,16 +168,16 @@ def update_company_put(company_id):
         if not data:
             return jsonify({"error": "Données manquantes"}), 400
 
-        company.name = data.get('name', company.name)
-        company.website_link = data.get('website_link', company.website_link)
-        company.company_size = data.get('company_size', company.company_size)
-        company.description = data.get('description', company.description)
+        company.name = data['name']
+        company.website_link = data['website_link']
+        company.company_size = data['company_size']
+        company.description = data['description']
 
         if 'email' in data:
             existing_company = Companies.query.filter(Companies.email.ilike(data['email'])).first()
             if existing_company and existing_company.id != company.id:
                 return jsonify({"error": "L'email est déjà utilisé"}), 400
-            company.email = data.get('email', company.email)
+            company.email = data['email']
 
         if 'logo' in request.files and request.files['logo'].filename:
             if company.logo:
@@ -175,8 +199,14 @@ def update_company_put(company_id):
         return jsonify({"error": "Échec de la mise à jour de l'entreprise", "details": str(e)}), 500
 
 @companies_bp.route('/companies', methods=['GET'])
+@jwt_required()
 def get_all_companies():
     try:
+
+        token_claims = get_jwt()
+        if token_claims["is_admin"] == False:
+            return jsonify({"error": "Accès refusé"}), 403
+
         companies = Companies.query.all()
         companies_data = []
         for company in companies:
@@ -190,6 +220,11 @@ def get_all_companies():
 @companies_bp.route('/companies/email/<string:email>', methods=['GET'])
 def get_company_by_email(email):
     try:
+
+        token_claims = get_jwt()
+        if token_claims["is_admin"] == False:
+            return jsonify({"error": "Accès refusé"}), 403
+
         company = Companies.query.filter(Companies.email.ilike(email)).first()
         if not company:
             return jsonify({"error": "Entreprise non trouvée"}), 404

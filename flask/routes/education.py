@@ -2,6 +2,7 @@ from flask import Blueprint, jsonify, request
 from models import db
 from models.education import Education
 from models.people import People
+from flask_jwt_extended import jwt_required, get_jwt
 
 education_bp = Blueprint('education', __name__)
 
@@ -30,8 +31,14 @@ def get_education(education_id):
         return jsonify({"error": "Échec de la récupération de l'école", "details": str(e)}), 500
 
 @education_bp.route('/education', methods=['POST'])
+@jwt_required()
 def add_education():
     try:
+
+        token_claims = get_jwt()
+        if token_claims["type"] != "people" or token_claims["is_admin"] == False:
+            return jsonify({"error": "Accès refusé"}), 403
+
         data = request.json
         if not data:
             return jsonify({"error": "Données manquantes"}), 400
@@ -42,11 +49,11 @@ def add_education():
 
         education = Education(
             person_id=person.id,
-            school=data.get('school'),
-            start_date=data.get('start_date'),
-            end_date=data.get('end_date'),
-            formation_type=data.get('formation_type'),
-            description=data.get('description')
+            school=data['school'],
+            start_date=data['start_date'],
+            end_date=data['end_date'],
+            formation_type=data['formation_type'],
+            description=data['description']
         )
 
         db.session.add(education)
@@ -60,8 +67,14 @@ def add_education():
         return jsonify({"error": "Échec de l'ajout de l'éducation", "details": str(e)}), 500
 
 @education_bp.route('/education/<uuid:education_id>', methods=['DELETE'])
+@jwt_required()
 def delete_education(education_id):
     try:
+
+        token_claims = get_jwt()
+        if token_claims["type"] != "people" or token_claims["is_admin"] == False:
+            return jsonify({"error": "Accès refusé"}), 403
+
         education = Education.query.get(education_id)
         if not education:
             return jsonify({"error": "Ecole non trouvée"}), 404
@@ -77,8 +90,14 @@ def delete_education(education_id):
         return jsonify({"error": "Échec de la suppression de l'éducation", "details": str(e)}), 500
 
 @education_bp.route('/education/<uuid:education_id>', methods=['PATCH'])
+@jwt_required()
 def update_education(education_id):
     try:
+
+        token_claims = get_jwt()
+        if token_claims["type"] != "people" or token_claims["is_admin"] == False:
+            return jsonify({"error": "Accès refusé"}), 403
+
         education = Education.query.get(education_id)
         if not education:
             return jsonify({"error": "Ecole non trouvée"}), 404
@@ -108,8 +127,14 @@ def update_education(education_id):
         return jsonify({"error": "Échec de la mise à jour de l'éducation", "details": str(e)}), 500
 
 @education_bp.route('/education/<uuid:education_id>', methods=['PUT'])
+@jwt_required()
 def update_education_put(education_id):
     try:
+
+        token_claims = get_jwt()
+        if token_claims["type"] != "people" or token_claims["is_admin"] == False:
+            return jsonify({"error": "Accès refusé"}), 403
+
         education = Education.query.get(education_id)
         if not education:
             return jsonify({"error": "Ecole non trouvée"}), 404
@@ -118,17 +143,17 @@ def update_education_put(education_id):
         if not data:
             return jsonify({"error": "Données manquantes"}), 400
 
-        education.school = data.get('school', education.school)
-        education.start_date = data.get('start_date', education.start_date)
-        education.end_date = data.get('end_date', education.end_date)
-        education.formation_type = data.get('formation_type', education.formation_type)
-        education.description = data.get('description', education.description)
+        education.school = data['school']
+        education.start_date = data['start_date']
+        education.end_date = data['end_date']
+        education.formation_type = data['formation_type']
+        education.description = data['description']
 
         if 'person_id' in data:
             person = People.query.get(data['person_id'])
             if not person:
                 return jsonify({"error": "Personne non trouvée"}), 404
-            education.person_id = data.get('person_id', education.person_id)
+            education.person_id = data['person_id']
 
         db.session.add(education)
         db.session.commit()
@@ -141,8 +166,14 @@ def update_education_put(education_id):
         return jsonify({"error": "Échec de la mise à jour de l'éducation", "details": str(e)}), 500
 
 @education_bp.route('/education', methods=['GET'])
+@jwt_required()
 def get_all_education():
     try:
+
+        token_claims = get_jwt()
+        if token_claims["is_admin"] == False:
+            return jsonify({"error": "Accès refusé"}), 403
+
         education = Education.query.all()
         education_data = []
         for edu in education:
@@ -153,6 +184,7 @@ def get_all_education():
         return jsonify({"error": "Échec de la récupération de l'école", "details": str(e)}), 500
 
 @education_bp.route('/people/<uuid:person_id>/education', methods=['GET'])
+@jwt_required()
 def get_education_for_person(person_id):
     try:
         person = People.query.get(person_id)
@@ -170,6 +202,7 @@ def get_education_for_person(person_id):
         return jsonify({"error": "Échec de la récupération de l'école", "details": str(e)}), 500
 
 @education_bp.route('/education/<string:name>', methods=['GET'])
+@jwt_required()
 def get_all_education_by_school(name):
     try:
         education = Education.query.filter(Education.school.ilike(f"%{name}%")).all()
