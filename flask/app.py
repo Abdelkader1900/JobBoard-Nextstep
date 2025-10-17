@@ -1,14 +1,30 @@
-from flask import Flask, render_template, request, redirect
-from flask_sqlalchemy import SQLAlchemy
+from flask import Flask
+from flask_jwt_extended import JWTManager
 from flask_cors import CORS
 from config import Config
 
 app = Flask(__name__)
-CORS(app)
+
+
+origins = [
+    'http://localhost:3000',  
+    'http://localhost:3001',
+    'http://127.0.0.1:3000',
+    'http://127.0.0.1:3001'
+]
+CORS(app, origins=origins, supports_credentials=True)
+
 
 app.config['SQLALCHEMY_DATABASE_URI'] = Config.SQLALCHEMY_DATABASE_URI
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
-app.config['SECRET_KEY'] = Config.SECRET_KEY
+
+app.config['JWT_SECRET_KEY'] = Config.JWT_SECRET_KEY
+app.config['JWT_TOKEN_LOCATION'] = ['cookies']
+app.config['JWT_COOKIE_HTTPONLY'] = True
+app.config['JWT_COOKIE_SAMESITE'] = 'Lax'
+app.config['JWT_COOKIE_SECURE'] = False
+
+jwt = JWTManager(app)
 
 from models import db, bcrypt
 db.init_app(app)
