@@ -1,38 +1,116 @@
-# Next-Step - Step 0
+# Next-Step - Présentation globale
 
 ## Description
-Voici les différentes étapes de la réalisation de notre projet 'Job Board' que nous avons baptisé **Next-Step** !
-Cette étape 0 présente les tech utilisées et le processus d'installation/setup.
 
-## Tech Stack
-- **Frontend**: Next.js
-- **Backend**: Flask
-- **Database**: PostgreSQL (hebergé avec Docker)
+Next-Step est un projet "Job Board" (plateforme d'offres d'emploi) composé d'un frontend en Next.js et d'un backend en Flask. Il utilise PostgreSQL pour la base de données et MinIO pour le stockage des fichiers (CV, photos, logos, lettres de motivation).
+
+## Tech Stack et pourquoi ce choix
+
+- Frontend : Next.js — routage simple, riche écosystème React.
+- Backend : Flask — léger, adapté aux APIs.
+- Base de données : PostgreSQL — fiable et supporte UUID.
+- Stockage : MinIO — stockage d'objets pour fichiers volumineux, interface graphique.
+- Auth & sécurité : JWT + Flask-Bcrypt — auth sans état et mots de passe hachés.
+- ORM : Flask-SQLAlchemy — mapping Python ↔ Postgres et création automatique des tables.
+
+---
+
+# Step 0 — Lancement & stack (installation rapide)
+
+Liens officiels pour l'installation de toutes les prérequis du projet :
+
+- Docker : https://docs.docker.com/get-docker/
+- Python : https://www.python.org/downloads/
+- Node.js : https://nodejs.org/en/download/
+- Nextjs : https://nextjs.org/docs/app/getting-started/installation
+- Flask : https://flask.palletsprojects.com/en/stable/installation/
+- Git : https://git-scm.com/downloads
+- IDE (par exemple VSCode) : https://code.visualstudio.com/download
+
+## 0.0) Cloner le projet
+
+Clonez le dépôt si ce n'est pas déjà fait :
+
+```bash
+git clone https://github.com/EpitechMscProPromo2028/T-WEB-501-PAR_1
+cd T-WEB-501-PAR_1
+```
+
+## 0.1) Démarrer les services Docker (Postgres + MinIO)
+
+Depuis la racine du projet (là où se trouve `docker-compose.yml`, donc juste après avoir fait `cd T-WEB-501-PAR_1`), lancez :
+
+```bash
+sudo docker compose up -d
+```
+Si cette commande ne fonctionne pas, la commande doit probablement être :
+
+```bash
+sudo docker-compose up -d
+```
+
+(La commande peut varier selon votre OS — voir la documentation Docker ci-dessus.)
+
+## 0.2) Fichier d'environnement et lien avec la configuration
+
+Créez `flask/.env` contenant :
+
+```
+DATABASE_URL=postgresql+psycopg://user:password@localhost:5432/webapp
+MINIO_ENDPOINT=localhost:9000
+MINIO_ACCESS_KEY=minioadmin
+MINIO_SECRET_KEY=minioadmin123
+MINIO_BUCKET=documents
+MINIO_SECURE=False
+SECRET_KEY=une_clé_secrète_pour_votre_environnement
+```
+
+Le fichier `.env` contient les variables lues par l'application. Le fichier `flask/config.py` utilise `python-dotenv` et `os.environ.get(...)` pour peupler `Config` (ex. `Config.SQLALCHEMY_DATABASE_URI = os.environ.get('DATABASE_URL')`). Modifier `.env` change uniquement la configuration sans toucher au code.
+
+- `DATABASE_URL` : connexion à Postgres.
+- `MINIO_*` : connexion à MinIO.
+- `SECRET_KEY` : clé secrète pour JWT (générer une valeur aléatoire et secrète).
+
+Pour générer rapidement une `SECRET_KEY` :
+
+```bash
+python3 -c "import os; print(os.urandom(24).hex())"
+```
+
+(La commande peut varier selon l'OS — voir la documentation Python.)
+
+## 0.3) Préparer et lancer le backend (Flask)
+
+Toujours depuis la racine du projet :
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r flask/requirements.txt
+python3 flask/app.py
+```
+
+Ces commandes créent/activent un environnement virtuel, installent les dépendances Python et démarrent le serveur Flask (par défaut sur http://localhost:5001).
+
+## 0.4) Préparer et lancer le frontend (Next.js)
+
+Dans un autre terminal :
+
+```bash
+cd next-step
+npm install
+npm run dev
+```
+
+Le serveur de développement Next.js écoute par défaut sur http://localhost:3000.
+
+---
 
 # Step 1
 
 ## Base de Données
 
 Cette base de données PostgreSQL a été conçue pour fonctionner sans aucune configuration manuelle. Elle se déploie automatiquement via Docker et s'initialise lors du premier lancement de l'application Flask. L'objectif est d'avoir un système de données opérationnel immédiatement, avec toutes les tables et relations créées automatiquement par SQLAlchemy.
-
-## Setup depuis zéro
-
-1. **Lancer l'environnement Docker** :
-```bash
-sudo docker-compose up -d
-```
-
-2. **Installer les dépendances Python** :
-```bash
-pip install -r flask/requirements.txt
-```
-
-3. **Lancer l'application Flask** :
-```bash
-python flask/app.py
-```
-
-Les tables et MinIO se configurent automatiquement au premier démarrage !
 
 ## Architecture Docker
 
