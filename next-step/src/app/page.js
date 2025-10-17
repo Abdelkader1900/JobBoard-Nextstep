@@ -32,6 +32,15 @@ export default function Home() {
 
     return (
         <>
+            <header className="bg-gradient-to-r from-[var(--tertiary)] to-[var(--secondary)] text-white py-12 px-8 md:px-12">
+                <div className="max-w-4xl mx-auto text-center">
+                    <h1 className="text-4xl lg:text-6xl font-bold mb-4">Bienvenue sur Next-Step</h1>
+                    <p className="text-lg lg:text-xl mb-6">Votre plateforme de recherche d'emplois idéale. Découvrez des milliers d'offres et faites le prochain pas dans votre carrière.</p>
+                    <button className="border-1 text-white px-6 py-3 rounded-lg font-semibold hover:bg-gray-100" onClick={() => router.push('/ads')}>
+                        Explorer les offres
+                    </button>
+                </div>
+            </header>
             <div className={`bg-[url('/ads-bg.jpg')] bg-cover bg-fixed bg-center bg-opacity-10 py-6 w-full min-h-screen transition-all duration-300`}>
                 <div className="overflow-x-auto snap-x snap-mandatory scrollbar-hide py-4 px-8">
                     <div className="flex gap-6 min-w-max">
