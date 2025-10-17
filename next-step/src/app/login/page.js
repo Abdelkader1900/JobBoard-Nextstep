@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 
 export default function Home() {
@@ -12,17 +12,29 @@ export default function Home() {
         setFormvalue({ ...formvalue, [name]: value });
     };
 
+    const infos = {
+            email: formvalue.email,
+            password: formvalue.password,
+            first_name: formvalue.firstname,
+            last_name: formvalue.lastname,
+            phone: formvalue.phone,
+        };
+
     const handleSubmit = (e) => {
         e.preventDefault();
         console.log(formvalue);
+
+
         const adresse = "http://127.0.0.1:5001/auth/register/people";
-        const options = {method: "POST", body: JSON.stringify(formvalue),headers: { 'Content-Type': 'application/json'}};
+        const options = {method: "POST", body: JSON.stringify(infos),headers: { 'Content-Type': 'application/json'}};
+
         fetch(adresse, options)
             .then((response) => response.json())
             .then((data) => {
                 console.log("Success:", data);
                 alert("Inscription OK");
                 router.push('/');  })
+
         .catch((error) => {
             console.error("Error:", error);
             alert("Error");
@@ -35,14 +47,14 @@ export default function Home() {
         <div className ="flex justify-center items-center bg-[url('/bg-login.jpg')] bg-cover bg-fixed bg-center bg-opacity-10 py-6 w-full h-[calc(100vh-64px)]">
                 <div className="w-1/2 text-center bg-linear-to-b via-[var(--primary)]50 from-[var(--secondary)]/50 to-[var(--tertiary)]/50 rounded-xl m-10 flex flex-col"> 
                     <h3 className = "text-shadow-lg shadow-sm rounded-lg p-2 text-white text-3xl uppercase font-bold text-center">LOGIN</h3>
-                    <form className="flex flex-row justify-center "action="">
+                    <form onSubmit={handleSubmit} className="flex flex-row justify-center "action="">
                     <div className = "p-4 mt-5 flex flex-col justify-center items-center">
 
                         <label htmlFor="email" className="text-shadow-lg text-white text-sm font-semibold required ">Email</label>
-                        <input className ="p-2 w-80% border-[#EC8342] border-2 bg-indigo-200 rounded-xl" type="email" name="email" required  placeholder ="Email" ></input>
+                        <input className ="p-2 w-80% border-[#EC8342] border-2 bg-indigo-200 rounded-xl" type="email" name="email" required value ={formvalue.email} onChange={handleInput} placeholder ="Email" ></input>
 
                         <label htmlFor="password" className="text-shadow-lg text-white text-sm font-semibold required ">Password</label>
-                        <input className ="p-2 w-80% border-[#EC8342] border-2 bg-indigo-200 rounded-xl" type="password" name="password" required placeholder ="Password"></input>
+                        <input className ="p-2 w-80% border-[#EC8342] border-2 bg-indigo-200 rounded-xl" type="password"  value ={formvalue.password} onChange={handleInput} name="password" required placeholder ="Password"></input>
 
                         <button type= "submit" className="m-10 border-2 border-[var(--primary)] p-2 rounded-lg text-white cursor-pointer hover:bg-linear-to-r via-[var(--primary)] from-[var(--secondary)] to-[var(--tertiary)] ">Log In</button>
 

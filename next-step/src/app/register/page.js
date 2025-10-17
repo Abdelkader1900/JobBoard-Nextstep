@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 
 export default function Home() {
@@ -15,18 +15,19 @@ export default function Home() {
 
     const handleSubmit = (e) => {
         e.preventDefault();
-        console.log(formvalue);
 
-        // const infos = {
-        //     email: formvalue.email,
-        //     password: formvalue.password,
-        //     firstname: formvalue.firstname,
-        //     lastname: formvalue.lastname,
-        //     phone: formvalue.phone,
-        // };
+        // console.log(formvalue);
+
+        const infos = {
+            email: formvalue.email,
+            password: formvalue.password,
+            first_name: formvalue.firstname,
+            last_name: formvalue.lastname,
+            phone: formvalue.phone,
+        };
         
         const adresse = "http://127.0.0.1:5001/auth/register/people";
-        const options = {method: "POST", body: JSON.stringify(formvalue),headers: { 'Content-Type': 'application/json'}};
+        const options = {method: "POST", body: JSON.stringify(infos),headers: { 'Content-Type': 'application/json'}};
 
         fetch(adresse, options)
             .then((response) => response.json())
