@@ -9,5 +9,4 @@ from .education import education_bp
 from .experience import experience_bp
 from .file import file_bp
 from .people import people_bp
-from .search import search_bp
 from .skills import skills_bp
