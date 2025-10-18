@@ -1,9 +1,9 @@
 from flask import Blueprint, jsonify, request
-from routes.people import return_person
 from models import db
 from models.people import People
 from models.skills import Skills
 from flask_jwt_extended import jwt_required, get_jwt
+from flask import url_for
 
 skills_bp = Blueprint('skills', __name__)
 
@@ -185,9 +185,33 @@ def get_all_person_with_skills_name(name):
         for skill in skills:
             person = People.query.get(skill.person_id)
             if person:
+                profile_photo_url = None
+                cv_url = None
+                try:
+                    if person.profile_photo:
+                        profile_photo_url = url_for('file.get_profile_photo', person_id=person.id, _external=True)
+                    if person.cv:
+                        cv_url = url_for('file.get_cv', person_id=person.id, _external=True)
+                except Exception as e:
+                    print(e)
+                    return jsonify({"error": "Erreur lors de la génération des URLs des fichiers"}), 500
+                
+                person_data = {
+                    "id": str(person.id),
+                    "first_name": person.first_name,
+                    "last_name": person.last_name,
+                    "age": person.age,
+                    "email": person.email,
+                    "phone": person.phone,
+                    "location": person.location,
+                    "profile_photo_url": profile_photo_url,
+                    "cv_url": cv_url,
+                    "is_admin": person.is_admin
+                }
+                
                 skills_data.append({
                     "skill": return_skill(skill),
-                    "person": return_person(person)
+                    "person": person_data
                 })
         return jsonify({"skills": skills_data}), 200
 

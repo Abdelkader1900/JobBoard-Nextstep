@@ -6,6 +6,7 @@ from models.candidatures import Candidatures
 from models.ads import Ads
 from services.minio_service import delete_file, upload_file
 from flask_jwt_extended import jwt_required, get_jwt
+
 candidatures_bp = Blueprint('candidatures', __name__)
 
 def return_candidature(candidature):

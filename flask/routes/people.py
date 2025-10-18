@@ -4,13 +4,9 @@ from models.people import People
 from services.minio_service import delete_file, upload_file
 from flask_jwt_extended import jwt_required, get_jwt
 from models.skills import Skills
-from routes.skills import delete_skill
 from models.candidatures import Candidatures
-from routes.candidatures import delete_candidature
 from models.education import Education
-from routes.education import delete_education
 from models.experience import Experience
-from routes.experience import delete_experience
 
 people_bp = Blueprint('people', __name__)
 
@@ -71,19 +67,23 @@ def delete_person(person_id):
         
         skills = Skills.query.filter_by(person_id=person.id).all()
         for skill in skills:
-            delete_skill(skill.id)
-        
+            db.session.delete(skill)
+
         educations = Education.query.filter_by(person_id=person.id).all()
         for education in educations:
-            delete_education(education.id)
-        
+            db.session.delete(education)
+
         experiences = Experience.query.filter_by(person_id=person.id).all()
         for experience in experiences:
-            delete_experience(experience.id)
-        
+            db.session.delete(experience)
+
         candidatures = Candidatures.query.filter_by(person_id=person.id).all()
         for candidature in candidatures:
-            delete_candidature(candidature.id)
+            if candidature.cv:
+                delete_file(candidature.cv)
+            if candidature.cover_letter:
+                delete_file(candidature.cover_letter)
+            db.session.delete(candidature)
         
         db.session.delete(person)
         db.session.commit()

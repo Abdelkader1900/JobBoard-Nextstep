@@ -1,9 +1,10 @@
 from flask import Blueprint, jsonify, request
+from models.candidatures import Candidatures
 from models import db
 from models.category import Category
 from flask_jwt_extended import jwt_required, get_jwt
 from models.ads import Ads
-from routes.ads import delete_ad
+from services.minio_service import delete_file
 
 category_bp = Blueprint('category', __name__)
 
@@ -70,7 +71,15 @@ def delete_category(category_id):
 
         ads = Ads.query.filter_by(category_id=category.id).all()
         for ad in ads:
-            delete_ad(ad.id)
+            candidatures = Candidatures.query.filter_by(ads_id=ad.id).all()
+            for candidature in candidatures:
+                if candidature.cv:
+                    delete_file(candidature.cv)
+                if candidature.cover_letter:
+                    delete_file(candidature.cover_letter)
+                db.session.delete(candidature)
+           
+            db.session.delete(ad)
         db.session.delete(category)
         db.session.commit()
 

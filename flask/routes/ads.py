@@ -5,7 +5,7 @@ from models.companies import Companies
 from models.category import Category
 from models.candidatures import Candidatures
 from flask_jwt_extended import jwt_required, get_jwt
-from routes.candidatures import delete_candidature
+from services.minio_service import delete_file
 
 ads_bp = Blueprint('ads', __name__)
 
@@ -91,7 +91,12 @@ def delete_ad(ad_id):
             return jsonify({"error": "Accès refusé"}), 403
         candidatures = Candidatures.query.filter_by(ads_id=ad.id).all()
         for candidature in candidatures:
-            delete_candidature(candidature.id)
+            if candidature.cv:
+                delete_file(candidature.cv)
+            if candidature.cover_letter:
+                delete_file(candidature.cover_letter)
+            db.session.delete(candidature)
+
         db.session.delete(ad)
         db.session.commit()
 
