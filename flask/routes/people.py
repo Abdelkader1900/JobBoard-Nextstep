@@ -4,38 +4,12 @@ from models.people import People
 from services.minio_service import delete_file, upload_file
 from flask_jwt_extended import jwt_required, get_jwt
 from models.skills import Skills
-from routes.skills import delete_skill
+from routes.utils import return_person
 from models.candidatures import Candidatures
-from routes.candidatures import delete_candidature
 from models.education import Education
-from routes.education import delete_education
 from models.experience import Experience
-from routes.experience import delete_experience
 
 people_bp = Blueprint('people', __name__)
-
-def return_person(person):
-    profile_photo_url = None
-    cv_url = None
-    
-    if person.profile_photo:
-        profile_photo_url = url_for('file.get_profile_photo', person_id=person.id, _external=True)
-    
-    if person.cv:
-        cv_url = url_for('file.get_cv', person_id=person.id, _external=True)
-
-    return {
-        "id": str(person.id),
-        "first_name": person.first_name,
-        "last_name": person.last_name,
-        "age": person.age,
-        "email": person.email,
-        "phone": person.phone,
-        "location": person.location,
-        "profile_photo_url": profile_photo_url,
-        "cv_url": cv_url,
-        "is_admin": person.is_admin
-    }
 
 @people_bp.route('/people/<uuid:person_id>', methods=['GET'])
 def get_person(person_id):
@@ -55,7 +29,6 @@ def get_person(person_id):
 @jwt_required()
 def delete_person(person_id):
     try:
-
         token_claims = get_jwt()
         if token_claims["type"] != "people" or token_claims["is_admin"] == False:
             return jsonify({"error": "Accès refusé"}), 403
@@ -71,20 +44,20 @@ def delete_person(person_id):
         
         skills = Skills.query.filter_by(person_id=person.id).all()
         for skill in skills:
-            delete_skill(skill.id)
+            db.session.delete(skill)
         
         educations = Education.query.filter_by(person_id=person.id).all()
         for education in educations:
-            delete_education(education.id)
+            db.session.delete(education)
         
         experiences = Experience.query.filter_by(person_id=person.id).all()
         for experience in experiences:
-            delete_experience(experience.id)
+            db.session.delete(experience)
         
         candidatures = Candidatures.query.filter_by(person_id=person.id).all()
         for candidature in candidatures:
-            delete_candidature(candidature.id)
-        
+            db.session.delete(candidature)
+
         db.session.delete(person)
         db.session.commit()
 
@@ -253,4 +226,3 @@ def toggle_admin(person_id):
         db.session.rollback()
         print(e)
         return jsonify({"error": "Échec de la mise à jour du statut d'administrateur", "details": str(e)}), 500
-    
