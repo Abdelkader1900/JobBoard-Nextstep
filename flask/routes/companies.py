@@ -3,6 +3,8 @@ from models import db
 from models.companies import Companies
 from services.minio_service import delete_file, upload_file
 from flask_jwt_extended import jwt_required, get_jwt
+from routes.ads import delete_ad
+from models.ads import Ads
 
 companies_bp = Blueprint('companies', __name__)
 
@@ -94,6 +96,10 @@ def delete_company(company_id):
 
         if company.logo:
             delete_file(company.logo)
+
+        ads = Ads.query.filter_by(company_id=company.id).all()
+        for ad in ads:
+            delete_ad(ad.id)
 
         db.session.delete(company)
         db.session.commit()

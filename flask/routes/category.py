@@ -2,6 +2,8 @@ from flask import Blueprint, jsonify, request
 from models import db
 from models.category import Category
 from flask_jwt_extended import jwt_required, get_jwt
+from models.ads import Ads
+from routes.ads import delete_ad
 
 category_bp = Blueprint('category', __name__)
 
@@ -66,6 +68,9 @@ def delete_category(category_id):
         if token_claims["is_admin"] == False:
             return jsonify({"error": "Accès refusé"}), 403
 
+        ads = Ads.query.filter_by(category_id=category.id).all()
+        for ad in ads:
+            delete_ad(ad.id)
         db.session.delete(category)
         db.session.commit()
 

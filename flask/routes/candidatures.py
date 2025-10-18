@@ -6,7 +6,6 @@ from models.candidatures import Candidatures
 from models.ads import Ads
 from services.minio_service import delete_file, upload_file
 from flask_jwt_extended import jwt_required, get_jwt
-
 candidatures_bp = Blueprint('candidatures', __name__)
 
 def return_candidature(candidature):
@@ -129,6 +128,8 @@ def delete_candidature(candidature_id):
             delete_file(candidature.cv)
         if candidature.cover_letter:
             delete_file(candidature.cover_letter)
+
+
 
         db.session.delete(candidature)
         db.session.commit()
