@@ -130,8 +130,6 @@ def delete_candidature(candidature_id):
         if candidature.cover_letter:
             delete_file(candidature.cover_letter)
 
-
-
         db.session.delete(candidature)
         db.session.commit()
 

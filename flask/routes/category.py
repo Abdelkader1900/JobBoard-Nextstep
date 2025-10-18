@@ -78,7 +78,7 @@ def delete_category(category_id):
                 if candidature.cover_letter:
                     delete_file(candidature.cover_letter)
                 db.session.delete(candidature)
-           
+        
             db.session.delete(ad)
         db.session.delete(category)
         db.session.commit()

@@ -89,6 +89,7 @@ def delete_ad(ad_id):
         token_claims = get_jwt()
         if token_claims["type"] != "entreprise" or token_claims["is_admin"] == False:
             return jsonify({"error": "Accès refusé"}), 403
+        
         candidatures = Candidatures.query.filter_by(ads_id=ad.id).all()
         for candidature in candidatures:
             if candidature.cv:
