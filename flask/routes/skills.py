@@ -175,7 +175,6 @@ def get_skills_for_person(person_id):
 @jwt_required()
 def get_all_person_with_skills_name(name):
     try:
-
         token_claims = get_jwt()
         if token_claims["type"] != "entreprise" or token_claims["is_admin"] == False:
             return jsonify({"error": "Accès refusé"}), 403
@@ -218,4 +217,3 @@ def get_all_person_with_skills_name(name):
     except Exception as e:
         print(e)
         return jsonify({"error": "Échec de la récupération de la compétences", "details": str(e)}), 500
-    
