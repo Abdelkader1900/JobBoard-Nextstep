@@ -3,6 +3,9 @@ from flask_jwt_extended import (
     create_access_token,
     set_access_cookies,
     unset_jwt_cookies,
+    jwt_required,
+    get_jwt,
+    get_jwt_identity
 )
 from models import db
 from models.people import People
@@ -81,7 +84,7 @@ def register_people():
             return jsonify({"error": "Numéro de téléphone déjà utilisé"}), 400
         
         if People.query.filter_by(email=data['email']).first():
-            return jsonify({"error": "Utilisateur déjà existant"}), 400
+            return jsonify({"error": "Email déjà utilisé"}), 400
         
         person = People()
         person.email = data['email']
@@ -120,7 +123,7 @@ def register_companies():
             return jsonify({"error": "Données manquantes"}), 400
 
         if Companies.query.filter_by(email=data.get('email')).first():
-            return jsonify({"error": "Utilisateur déjà existant"}), 400
+            return jsonify({"error": "Email déjà utilisé"}), 400
 
         if Companies.query.filter_by(name=data.get('name')).first():
             return jsonify({"error": "Nom d'entreprise déjà utilisé"}), 400
@@ -160,3 +163,20 @@ def register_companies():
         print(e)
         db.session.rollback()
         return jsonify({"error": str(e)}), 500
+    
+@auth_bp.route("/verify", methods=["GET"])
+@jwt_required()
+def verify_token():
+    try:
+        current_user_id = get_jwt_identity()
+        token_claims = get_jwt()
+        
+        return jsonify({
+            "user_id": str(current_user_id),
+            "is_admin": token_claims.get("is_admin"),
+            "type": token_claims.get("type")
+        }), 200
+        
+    except Exception as e:
+        print(e)
+        return jsonify({"error": "Token invalide"}), 401
