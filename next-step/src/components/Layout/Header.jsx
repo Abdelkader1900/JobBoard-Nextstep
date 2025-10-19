@@ -1,7 +1,6 @@
 'use client';
 
 import { useState } from 'react';
-import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/context/AuthContext';
@@ -32,8 +31,8 @@ export default function Header() {
 
     return (
         <header className="fixed top-0 min-h-[64px] w-full bg-linear-to-r via-[var(--primary)] from-[var(--secondary)] to-[var(--tertiary)] flex justify-between items-center shadow-xl p-2 z-50">
-            <Link href="/" className="pl-2 md:pl-6 z-100">
-                <Image src="/logo.png" alt="Logo" width={50} height={50} />
+            <Link href="/" className="pl-2 md:pl-6 z-100 w-12 md:w-18">
+                <img src="/logo.png" alt="Logo" className='w-full h-full'/>
             </Link>
             <div className="flex gap-4 text-xs min-[500px]:text-base">
                 <Link href="/ads">
