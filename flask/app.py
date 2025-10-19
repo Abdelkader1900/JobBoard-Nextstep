@@ -24,6 +24,9 @@ app.config['JWT_COOKIE_HTTPONLY'] = True
 app.config['JWT_COOKIE_SAMESITE'] = 'Lax'
 app.config['JWT_COOKIE_SECURE'] = False
 
+# Désactiver la vérification CSRF pour les cookies
+app.config['JWT_COOKIE_CSRF_PROTECT'] = False
+
 jwt = JWTManager(app)
 
 from models import db, bcrypt
