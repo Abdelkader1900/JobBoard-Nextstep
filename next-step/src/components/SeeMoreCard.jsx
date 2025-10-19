@@ -7,7 +7,7 @@ export default function SeeMoreCard({ onClick }) {
     return (
         <div 
         onClick={onClick}
-        className="flex-shrink-0 snap-center max-w-70 sm:max-w-xs cursor-pointer transition-all duration-300 relative z-10 hover:scale-105"
+        className="flex-shrink-0 max-w-70 sm:max-w-xs cursor-pointer transition-all duration-300 relative z-10 hover:scale-105"
         >
             <div className="bg-conic from-[var(--secondary)]/80 from-15% via-[var(--tertiary)]/80 via-65% to-[var(--secondary)]/80 to-90% rounded-lg p-[3px] h-full">
                 <div className='bg-white border border-transparent rounded-lg h-full'>
