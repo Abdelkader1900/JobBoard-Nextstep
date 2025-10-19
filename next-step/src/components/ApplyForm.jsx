@@ -1,13 +1,46 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
+import { useAuth } from '@/context/AuthContext';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faTimes, faPaperPlane } from '@fortawesome/free-solid-svg-icons';
 
 export default function ApplyForm({ ad, onClose }) {
+    const { user } = useAuth();
     const [isLoading, setIsLoading] = useState(false);
     const [error, setError] = useState('');
     const [success, setSuccess] = useState('');
+    const [profile, setProfile] = useState(null);
+
+    const [formData, setFormData] = useState({
+        first_name: '',
+        last_name: '',
+        age: '',
+        email: '',
+        phone: '',
+        location: ''
+    });
+
+    useEffect(() => {
+        if (user && user.type === 'people') {
+            fetch(`http://localhost:5001/people/${user.user_id}`, {
+                credentials: 'include'
+            })
+            .then(response => response.json())
+            .then(data => {
+                setProfile(data);
+                setFormData({
+                    first_name: data.first_name || '',
+                    last_name: data.last_name || '',
+                    age: data.age || '',
+                    email: data.email || '',
+                    phone: data.phone || '',
+                    location: data.location || ''
+                });
+            })
+            .catch(err => console.error('Erreur lors du chargement du profil:', err));
+        }
+    }, [user]);
 
     function onSubmit(event) {
         event.preventDefault();
@@ -15,12 +48,16 @@ export default function ApplyForm({ ad, onClose }) {
         setSuccess('');
         setIsLoading(true);
 
-        const formData = new FormData(event.currentTarget);
-        formData.append('ads_id', ad.id);
+        const sFormData = new FormData(event.currentTarget);
+        sFormData.append('ads_id', ad.id);
+        
+        if (user && user.type === 'people') {
+            sFormData.append('person_id', user.user_id);
+        }
 
         fetch('http://localhost:5001/candidatures', {
             method: 'POST',
-            body: formData
+            body: sFormData
         })
         .then(response => response.json().then(data => ({ response, data }))) //récupère la réponse et les données du serveur
         .then(({ response, data }) => {
@@ -64,6 +101,8 @@ export default function ApplyForm({ ad, onClose }) {
                             <input
                                 type="text"
                                 name="first_name"
+                                value={formData.first_name}
+                                onChange={(e) => setFormData({ ...formData, first_name: e.target.value })}
                                 required
                                 className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-[var(--secondary)]"
                             />
@@ -76,6 +115,8 @@ export default function ApplyForm({ ad, onClose }) {
                             <input
                                 type="text"
                                 name="last_name"
+                                value={formData.last_name}
+                                onChange={(e) => setFormData({ ...formData, last_name: e.target.value })}
                                 required
                                 className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-[var(--tertiary)]"
                             />
@@ -90,6 +131,8 @@ export default function ApplyForm({ ad, onClose }) {
                             <input
                                 type="number"
                                 name="age"
+                                value={formData.age}
+                                onChange={(e) => setFormData({ ...formData, age: e.target.value })}
                                 min={0}
                                 max={100}
                                 required
@@ -104,6 +147,8 @@ export default function ApplyForm({ ad, onClose }) {
                             <input
                                 type="email"
                                 name="email"
+                                value={formData.email}
+                                onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                                 required
                                 className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-[var(--tertiary)]"
                             />
@@ -118,6 +163,8 @@ export default function ApplyForm({ ad, onClose }) {
                             <input
                                 type="tel"
                                 name="phone"
+                                value={formData.phone}
+                                onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
                                 required
                                 className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-[var(--secondary)]"
                             />
@@ -130,6 +177,8 @@ export default function ApplyForm({ ad, onClose }) {
                             <input
                                 type="text"
                                 name="location"
+                                value={formData.location}
+                                onChange={(e) => setFormData({ ...formData, location: e.target.value })}
                                 required
                                 className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-[var(--tertiary)]"
                             />
@@ -141,10 +190,15 @@ export default function ApplyForm({ ad, onClose }) {
                         <label className="text-sm font-medium">
                             CV <span className="text-red-500">*</span>
                         </label>
+                        {profile?.cv_url && (
+                            <p className="text-xs mb-2 text-gray-600">
+                                Vous avez déjà un CV enregistré. Vous pouvez en télécharger un nouveau ou utiliser celui enregistré.
+                            </p>
+                        )}
                         <input
                             type="file"
                             name="cv"
-                            required
+                            required={!profile?.cv_url}
                             accept=".pdf,.docx"
                             className="file:bg-gray-300 file:px-2 file:py-1 file:mr-2 file:rounded file:text-sm file:cursor-pointer w-full px-3 py-2 border-2 border-dashed border-gray-300 rounded-lg hover:border-[var(--secondary)] transition-colors duration-200"
                         />
