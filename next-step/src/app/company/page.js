@@ -4,9 +4,10 @@ import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/context/AuthContext';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faEnvelope, faGlobe, faUsers, faFileAlt, faImage, faEdit } from '@fortawesome/free-solid-svg-icons';
+import { faEnvelope, faGlobe, faUsers, faFileAlt, faImage, faEdit, faPlus } from '@fortawesome/free-solid-svg-icons';
 import Footer from '@/components/Layout/Footer';
 import EditCompanyForm from '@/components/EditCompanyForm';
+import CreateAdForm from '@/components/CreateAdForm';
 
 export default function CompanyPage() {
     const { user, isLoading } = useAuth();
@@ -14,6 +15,7 @@ export default function CompanyPage() {
     const [company, setCompany] = useState(null);
     const [error, setError] = useState('');
     const [showEditModal, setShowEditModal] = useState(false);
+    const [showCreateAdModal, setShowCreateAdModal] = useState(false);
 
     useEffect(() => {
         if (!isLoading && !user) {
@@ -52,15 +54,24 @@ export default function CompanyPage() {
                     <div className="max-w-4xl mx-auto">
                         <div className='bg-white rounded-lg'>
                             <div className="w-full bg-gradient-to-r from-[var(--secondary)]/15 via-[var(--tertiary)]/15 to-[var(--secondary)]/15 p-6 space-y-6">
-                                <div className="flex justify-between items-center">
+                                <div className="flex flex-wrap justify-between items-center gap-4">
                                     <h1 className="text-4xl font-bold text-gray-800">Profil Entreprise</h1>
-                                    <button
-                                        onClick={() => setShowEditModal(true)}
-                                        className="bg-[var(--secondary)] text-white px-6 py-3 rounded-lg hover:bg-[var(--secondary)]/80"
-                                    >
-                                        <FontAwesomeIcon icon={faEdit} className="mr-2" />
-                                        Modifier le profil
-                                    </button>
+                                    <div className="flex gap-3">
+                                        <button
+                                            onClick={() => setShowCreateAdModal(true)}
+                                            className="bg-[var(--tertiary)] text-white px-6 py-3 rounded-lg hover:bg-[var(--tertiary)]/80 flex items-center gap-2"
+                                        >
+                                            <FontAwesomeIcon icon={faPlus} />
+                                            Créer une annonce
+                                        </button>
+                                        <button
+                                            onClick={() => setShowEditModal(true)}
+                                            className="bg-[var(--secondary)] text-white px-6 py-3 rounded-lg hover:bg-[var(--secondary)]/80"
+                                        >
+                                            <FontAwesomeIcon icon={faEdit} className="mr-2" />
+                                            Modifier le profil
+                                        </button>
+                                    </div>
                                 </div>
 
                                 <div className="flex justify-center mb-4">
@@ -111,7 +122,7 @@ export default function CompanyPage() {
                                         <FontAwesomeIcon icon={faUsers} className="text-[var(--secondary)] text-xl mt-1" />
                                         <div>
                                             <p className="text-sm text-gray-800 font-medium">Taille</p>
-                                            <p className="text-gray-600 font-semibold text-lg">{company.company_size}</p>
+                                            <p className="text-gray-600 font-semibold text-lg">{company.company_size} employés</p>
                                         </div>
                                     </div>
                                 </div>
@@ -151,6 +162,17 @@ export default function CompanyPage() {
                     company={company}
                     onClose={() => setShowEditModal(false)}
                     onUpdate={loadCompanyData}
+                />
+            )}
+
+            {showCreateAdModal && (
+                <CreateAdForm
+                    user={user}
+                    company={company}
+                    onClose={() => setShowCreateAdModal(false)}
+                    onAdCreated={() => {
+                        console.log('Annonce créée avec succès');
+                    }}
                 />
             )}
 

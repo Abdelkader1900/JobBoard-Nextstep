@@ -54,7 +54,7 @@ def add_ad():
             return jsonify({"error": "Catégorie non trouvée"}), 404
 
         token_claims = get_jwt()
-        if token_claims["type"] != "entreprise" or token_claims["is_admin"] == False:
+        if token_claims["type"] != "entreprise":
             return jsonify({"error": "Accès refusé"}), 403
 
         ad = Ads(
