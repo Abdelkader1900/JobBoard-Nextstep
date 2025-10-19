@@ -17,7 +17,7 @@ export default function AdminPanel() {
                 </div>
             </header>
 
-            <div className="bg-[url('/ads-bg.jpg')] bg-cover bg-fixed bg-center bg-opacity-10 min-h-[60vh] py-12 px-8 md:px-12">
+            <div className="bg-[url('/admin-bg.webp')] bg-cover bg-fixed bg-center bg-opacity-10 min-h-[60vh] py-12 px-8 md:px-12">
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
                     <div
                         onClick={() => router.push('/admin/companies')}
