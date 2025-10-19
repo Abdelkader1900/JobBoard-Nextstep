@@ -212,14 +212,8 @@ def update_company_put(company_id):
         return jsonify({"error": "Échec de la mise à jour de l'entreprise", "details": str(e)}), 500
 
 @companies_bp.route('/companies', methods=['GET'])
-@jwt_required()
 def get_all_companies():
     try:
-
-        token_claims = get_jwt()
-        if token_claims["is_admin"] == False:
-            return jsonify({"error": "Accès refusé"}), 403
-
         companies = Companies.query.all()
         companies_data = []
         for company in companies:
