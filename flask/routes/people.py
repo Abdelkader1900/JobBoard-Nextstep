@@ -100,7 +100,7 @@ def update_person(person_id):
     try:
 
         token_claims = get_jwt()
-        if token_claims["type"] != "people" or token_claims["is_admin"] == False:
+        if token_claims["type"] != "people":
             return jsonify({"error": "Accès refusé"}), 403
 
         person = People.query.get(person_id)
@@ -158,7 +158,7 @@ def update_person_put(person_id):
     try:
 
         token_claims = get_jwt()
-        if token_claims["type"] != "people" or token_claims["is_admin"] == False:
+        if token_claims["type"] != "people":
             return jsonify({"error": "Accès refusé"}), 403
 
         person = People.query.get(person_id)

@@ -305,7 +305,7 @@ def get_all_candidatures():
 def get_candidature_by_email(email):
     try:
         token_claims = get_jwt()
-        if token_claims["type"] != "people" or token_claims["is_admin"] == False:
+        if token_claims["type"] != "people":
             return jsonify({"error": "Accès refusé"}), 403
 
         candidatures_with_person_id = db.session.query(Candidatures).join(People, Candidatures.person_id == People.id).filter(People.email == email).all()

@@ -36,7 +36,7 @@ def add_education():
     try:
 
         token_claims = get_jwt()
-        if token_claims["type"] != "people" or token_claims["is_admin"] == False:
+        if token_claims["type"] != "people":
             return jsonify({"error": "Accès refusé"}), 403
 
         data = request.json
@@ -72,7 +72,7 @@ def delete_education(education_id):
     try:
 
         token_claims = get_jwt()
-        if token_claims["type"] != "people" or token_claims["is_admin"] == False:
+        if token_claims["type"] != "people":
             return jsonify({"error": "Accès refusé"}), 403
 
         education = Education.query.get(education_id)
@@ -95,7 +95,7 @@ def update_education(education_id):
     try:
 
         token_claims = get_jwt()
-        if token_claims["type"] != "people" or token_claims["is_admin"] == False:
+        if token_claims["type"] != "people":
             return jsonify({"error": "Accès refusé"}), 403
 
         education = Education.query.get(education_id)

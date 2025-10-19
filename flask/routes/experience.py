@@ -37,7 +37,7 @@ def add_experience():
     try:
 
         token_claims = get_jwt()
-        if token_claims["type"] != "people" or token_claims["is_admin"] == False:
+        if token_claims["type"] != "people":
             return jsonify({"error": "Accès refusé"}), 403
 
         data = request.json
@@ -74,7 +74,7 @@ def delete_experience(experience_id):
     try:
 
         token_claims = get_jwt()
-        if token_claims["type"] != "people" or token_claims["is_admin"] == False:
+        if token_claims["type"] != "people":
             return jsonify({"error": "Accès refusé"}), 403
 
         experience = Experience.query.get(experience_id)
