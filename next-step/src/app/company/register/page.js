@@ -9,7 +9,8 @@ export default function CompanyRegister() {
     const { user, login } = useAuth();
     const [isLoading, setIsLoading] = useState(false);
     const [error, setError] = useState('');
-    const [success, setSuccess] = useState('');
+
+    const companySizes = ['1-10', '11-50', '51-200', '201-500', '500+'];
 
     useEffect(() => {
         if (user) {
@@ -20,7 +21,6 @@ export default function CompanyRegister() {
     function onSubmit(event) {
         event.preventDefault();
         setError('');
-        setSuccess('');
         setIsLoading(true);
 
         const formData = new FormData(event.currentTarget);
@@ -37,9 +37,23 @@ export default function CompanyRegister() {
             }
             
             console.log("Inscription réussie:", data);
-            alert("Inscription réussie");
+            alert('Inscription réussie');
+
+            return fetch(`http://localhost:5001/companies/${data.company_id}`, {
+                method: 'GET',
+                credentials: 'include',
+                headers: { 'Content-Type': 'application/json' }
+            });
+        })
+        .then(response => {
+            if (!response.ok) {
+                throw new Error('Impossible de récupérer les données entreprise');
+            }
+            return response.json();
+        })
+        .then(companyData => {
+            login(companyData);
             setIsLoading(false);
-            login(data);
             router.push('/company');
         })
         .catch(err => {
@@ -71,11 +85,11 @@ export default function CompanyRegister() {
                         <label htmlFor="company_size" className="text-shadow-lg text-white text-sm font-semibold mt-3">Taille de l'entreprise</label>
                         <select className="p-2 mt-1 w-[80%] lg:w-[60%] border-[#EC8342] border-2 bg-indigo-200 rounded-xl" name="company_size" required>
                             <option value="">Sélectionnez une taille</option>
-                            <option value="1-10">1-10 employés</option>
-                            <option value="11-50">11-50 employés</option>
-                            <option value="51-200">51-200 employés</option>
-                            <option value="201-500">201-500 employés</option>
-                            <option value="500+">500+ employés</option>
+                            {companySizes.map((size) => (
+                                <option key={size} value={size}>
+                                    {size} employés
+                                </option>
+                            ))}
                         </select>
 
                         <label htmlFor="description" className="text-shadow-lg text-white text-sm font-semibold mt-3">Description</label>

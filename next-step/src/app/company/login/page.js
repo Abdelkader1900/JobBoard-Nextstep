@@ -45,6 +45,18 @@ export default function CompanyLogin() {
 
             console.log("Connexion réussie:", data);
             alert("Connexion réussie");
+
+            const getCompanyInfo = await fetch(`http://localhost:5001/companies/${data.company_id}`, {
+                method: 'GET',
+                credentials: 'include',
+                headers: { 'Content-Type': 'application/json' }
+            });
+
+            if (getCompanyInfo.ok) {
+                const companyData = await getCompanyInfo.json();
+                login(companyData);
+            }
+
             router.push('/company');
         } catch (error) {
             console.error("Erreur:", error);
