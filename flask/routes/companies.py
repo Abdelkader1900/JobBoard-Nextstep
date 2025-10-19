@@ -126,7 +126,7 @@ def update_company(company_id):
     try:
 
         token_claims = get_jwt()
-        if token_claims["type"] != "entreprise" or token_claims["is_admin"] == False:
+        if token_claims["type"] != "entreprise":
             return jsonify({"error": "Accès refusé"}), 403
 
         company = Companies.query.get(company_id)
