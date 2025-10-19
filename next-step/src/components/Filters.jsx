@@ -74,7 +74,7 @@ export default function Filters({ ads, onFiltersApply }) {
                         Filtrer les annonces
                     </h2>
 
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4 mb-6">
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
                         <div>
                             <label className="block text-sm font-medium text-gray-700 mb-2">Recherche</label>
                             <input
@@ -132,18 +132,17 @@ export default function Filters({ ads, onFiltersApply }) {
                         </div>
 
                         <div>
-                            <label className="block text-sm font-medium text-gray-700 mb-2">Actions</label>
-                            <div className="flex gap-2">
+                            <div className="flex flex-col md:flex-row lg:flex-col gap-2">
                                 <button
                                     onClick={filterAds}
                                     disabled={isLoading}
-                                    className="flex-1 bg-[var(--tertiary)] hover:bg-[var(--tertiary)]/70 disabled:bg-gray-400 text-white font-semibold py-2 px-4 rounded-lg transition-colors duration-200"
+                                    className="flex-1 bg-[var(--tertiary)] hover:bg-[var(--tertiary)]/70 disabled:bg-gray-400 text-white font-semibold py-2 px-4 rounded-lg"
                                 >
-                                    {isLoading ? 'Chargement...' : 'Rechercher'}
+                                    {isLoading ? 'Chargement' : 'Rechercher'}
                                 </button>
                                 <button
                                     onClick={handleReset}
-                                    className="flex-1 bg-[var(--secondary)] hover:bg-[var(--secondary)]/70 text-white font-semibold py-2 px-4 rounded-lg transition-colors duration-200"
+                                    className="flex-1 bg-[var(--secondary)] hover:bg-[var(--secondary)]/70 text-white font-semibold py-2 px-4 rounded-lg"
                                 >
                                     Réinitialiser
                                 </button>
